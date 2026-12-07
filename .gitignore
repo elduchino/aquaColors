@@ -1,0 +1,13 @@
+.DS_Store
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.ipa
+*.dSYM.zip
+*.xcarchive
+.swiftpm/
+.build/
+# Claude
+.claude/settings.local.json
