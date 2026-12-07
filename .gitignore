@@ -11,3 +11,6 @@ xcuserdata/
 .build/
 # Claude
 .claude/settings.local.json
+
+# XcodeGen: проект генерируется из project.yml
+*.xcodeproj/

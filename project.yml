@@ -1,0 +1,56 @@
+name: DiveColorCorrector
+
+options:
+  minimumXcodeGenVersion: "2.49.0"
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: 255X9YSB52
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  AquaEngine:
+    path: Packages/AquaEngine
+
+targets:
+  DiveColorCorrector:
+    type: application
+    platform: iOS
+    sources:
+      - App/Sources
+      - App/Resources
+    dependencies:
+      - package: AquaEngine
+    settings:
+      base:
+        # Имя под иконкой и в шапке приложения. Меняется только здесь.
+        # Нельзя «DiveColor»: так называется конкурент (docs/names.md).
+        APP_DISPLAY_NAME: Dive Color Corrector
+        PRODUCT_BUNDLE_IDENTIFIER: com.alfapine.divecolorcorrector
+        INFOPLIST_FILE: App/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+
+schemes:
+  DiveColorCorrector:
+    build:
+      targets:
+        DiveColorCorrector: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - package: AquaEngine/AquaEngineTests
+    archive:
+      config: Release

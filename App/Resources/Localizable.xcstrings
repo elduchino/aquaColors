@@ -1,0 +1,18 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "skeleton.message" : {
+      "comment" : "Temporary placeholder on the start screen until the gallery exists.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The gallery is coming soon."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
