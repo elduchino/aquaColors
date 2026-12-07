@@ -14,3 +14,6 @@ xcuserdata/
 
 # XcodeGen: проект генерируется из project.yml
 *.xcodeproj/
+
+# Владельческие тестовые кадры (не коммитим)
+samples/
