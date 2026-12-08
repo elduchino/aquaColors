@@ -28,6 +28,8 @@ targets:
       - App/Resources
     dependencies:
       - package: AquaEngine
+      - package: AquaEngine
+        product: AquaVideo
     settings:
       base:
         # Имя под иконкой и в шапке приложения. Меняется только здесь.

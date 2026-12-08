@@ -45,6 +45,10 @@ xcodebuild -project DiveColorCorrector.xcodeproj -scheme DiveColorCorrector -des
 
 Запуск: `build/DerivedData/Build/Products/Debug-iphonesimulator/DiveColorCorrector.app` на симуляторе.
 
+Видео в симулятор (после запуска симулятора): `xcrun simctl addmedia booted samples/GX010002.MP4`. Скриншот: `xcrun simctl io booted screenshot build/shot.png`.
+
+Сейчас вместо `RootView` открывается отладочный экран видео (`App/Sources/VideoPrototype/`, этап 2; на этапе 4 его заменит S09): выбор ролика, плеер, Color Correction, цикл Результат → Split → Оригинал, перетаскивание линии, удержание = оригинал, превью Full/1080p, экспорт с отменой, Save to Photos.
+
 Реальное устройство — iPhone 12 владельца (кабель, Developer Mode), Team ID `255X9YSB52`, bundle `com.alfapine.divecolorcorrector`.
 
 ## Структура
@@ -54,10 +58,11 @@ project.yml              описание Xcode-проекта (XcodeGen)
 App/Info.plist           пишется вручную
 App/Sources/             SwiftUI-приложение
 App/Resources/           Localizable.xcstrings, PrivacyInfo.xcprivacy
-Packages/AquaEngine/     движок без UI и его тесты (+ AquaEngineTestSupport: синтетика, ΔE2000)
+Packages/AquaEngine/     движок без UI и его тесты (+ AquaEngineTestSupport: синтетика, ΔE2000; AquaVideo: видео)
 tools/engine-bench/      macOS-утилита «папка кадров → index.html до/после»
-samples/                 кадры владельца для engine-bench (в .gitignore)
-docs/                    план, ТЗ, название, бриф этапа 1
+tools/video-bench/       macOS-утилита «папка роликов → index.html + экспортированные MP4»
+samples/                 кадры и ролики владельца (в .gitignore)
+docs/                    план, ТЗ, название, брифы этапов 1 и 2
 ```
 
 ## AquaEngine
@@ -73,7 +78,7 @@ docs/                    план, ТЗ, название, бриф этапа 1
 - Своих Metal/CI-ядер нет: SwiftPM не компилирует `-fcikernel`. Вся попиксельная часть (Color Correction, Exposure, Highlights, Shadows, Black Point, Contrast, Brightness, Hue, Saturation) — одна функция цвета `ColorTransform`, запечённая на CPU в 3D LUT 48³ (`ColorCube`; узлов в 3 раза больше, чем у 33³, — тот давал p99 ΔE 1.7 после итерации 2) и применённая `CIColorCubeWithColorSpace`. LUT кэшируется (последние 8).
 - Перед LUT при Color Correction стоит шейпер `CIColorMatrix` (вуаль и усиления по каналам), иначе красный с усилением ×5–10 сжат в пару ячеек LUT и «ступенит».
 - **Пространство — Display P3** (линейный для математики, с кривой sRGB для узлов LUT). Кадры iPhone/GoPro помечены P3; бирюза воды вне sRGB, и в sRGB красный канал у неё отрицательный — при обрезке информация терялась бы.
-- Пространственное — встроенные фильтры, радиусы в долях длинной стороны: локальный контраст (часть CC) `CIUnsharpMask` 2 % с маской «не блики», Sharpness `CISharpenLuminance` 0.06 %, Vignette `CIVignetteEffect` 75 % полудиагонали.
+- Пространственное — встроенные фильтры, радиусы в долях длинной стороны: локальный контраст (часть CC) — нерезкая маска 2 % с маской «не блики» (с этапа 2 размытие считается на копии, уменьшенной до 4×: `Pipeline.unsharpMask`, совпадает с `CIUnsharpMask` до 0.02/255 в среднем, на 4K-видео в разы быстрее), Sharpness `CISharpenLuminance` 0.06 %, Vignette `CIVignetteEffect` 75 % полудиагонали.
 - Black Point: значение v → уровень черного 0.05·v в линейном P3 (`ColorTransform.blackPointScale`).
 - Если LUT и встроенных фильтров станет мало (маски, локальные операции) — свои ядра отдельным решением в `docs/plan.md`.
 
@@ -88,6 +93,34 @@ docs/                    план, ТЗ, название, бриф этапа 1
 7. Dehaze: локальный контраст 0.22 + 0.8·мутность (≤ 0.45) и вибранс средних тонов 0.2 + 0.2·мутность + 0.15·«мало информации» (сильнее для ненасыщенных, `× (1 − sat)`). Локальный контраст не зависит от Color Correction (полный с CC ≥ 0.5): тон отделён от силы цвета.
 8. Защита кожи и песка: насыщенность светлых тёплых тонов (оттенок ≈ 25°) выше 0.5 сжимается вдвое; то же в Saturation > 1.50.
 9. Рекомендации: Color Correction 0.5–1 по касту, −0.3 при «мало цветовой информации» (вода ≥ 70 % или разброс < 0.09); Black Point по остаточной вуали; Sharpness 0.30–0.40 по мутности (верх диапазона ТЗ); Shadows 0–0.3, если медиана яркости после коррекции ниже 0.42.
+
+## AquaVideo
+
+Таргет в пакете `AquaEngine` (iOS 17, macOS 14), зависит от `AquaEngine`; AVFoundation есть только здесь.
+
+- **Один путь кадра для превью, экспорта и анализа — `FrameProcessor`** (`FrameRenderer` → тот же `Pipeline`). Превью в плеере — `VideoCompositionFactory.make(asset:state:purpose:)` → `AVVideoComposition` с CI-обработчиком, который вызывает `FrameProcessor`. **Анализ, экспорт и метрика мерцания композицию не используют**: `AVAssetReaderTrackOutput` (4:2:0 как у декодера, HDR — 10 бит, `decoderSettings(hdr:)`) → `FrameProcessor` → рендер общим `VideoCompositionFactory.context`. Причина: каждый экземпляр композиции с CI-обработчиком оставляет в AVFoundation/Metal 6–13 МБ, которые не освобождаются (даже с общим `CIContext`; проверено пробой), — 12–40 МБ на каждый анализ/экспорт; после перехода рост 0.17 МБ на проход (`video-bench --leak-check 10`). Все рендеры — одним `CIContext` на процесс: новый контекст заново компилирует Metal-ядра. Цели: `.preview(maxShortSide:)` (`nil` — полный размер, `1080` — превью 1080p, обработка на уменьшенном кадре), `.export` (полный размер, естественная ориентация трека, поворот — `transform` дорожки записи, как у исходника), `.analysis(maxLongSide: 512)` (оригинал без обработки).
+- **`FrameProcessor`** — единственный путь кадра (HDR → SDR, поворот, масштаб, `FrameRenderer`, split); принимает кадр и в экранной ориентации (композиция), и в естественной (кадры трека, `AVPlayerItemVideoOutput`).
+- **Симулятор iOS 27**: `AVPlayer` не проигрывает композицию с собственной обработкой кадра (CI-обработчик или свой `AVVideoCompositing`): ошибка -12784, элемент `.failed`, чёрный экран; на Mac та же композиция играет, `AVAssetReader` с композицией (анализ, экспорт) на симуляторе работает. Поэтому прототип на симуляторе показывает превью через `DirectPreview` (`AVPlayerItemVideoOutput` + `CADisplayLink` → `FrameProcessor` → `CALayer`), на устройстве — через композицию; переключатель `AQUA_PREVIEW=composition|output`. HDR в `DirectPreview` на симуляторе пересвечен (кадр без запаса яркости) — только отладка.
+- **Swift 6 и колбэки**: замыкания для Photos (`performChanges`), KVO, прогресса анализа и экспорта создаются в `nonisolated static`-фабриках или помечены `@Sendable` и на главный поток переходят через `Task { @MainActor in }` — иначе замыкание наследует `@MainActor` и падает на чужой очереди (`dispatch_assert_queue_fail`).
+- **Поворот.** На текущих SDK обработчик получает кадр уже с `preferredTransform` (проверено на GoPro 90°); если кадр пришёл в естественном размере у повёрнутого трека, поворот применяется сам (`Geometry.orientationTransform`, тест сверяет с AVFoundation). Split считается в экранных координатах.
+- **Состояние** — `VideoRenderState` (lock): `params`, `timeline`, `mode` (`.result` / `.split(x)` / `.original`, линия 10–90 %), `isHoldingOriginal`. Обработчик читает снимок на каждом кадре — плеер не пересоздаётся. На паузе после смены состояния (путь через композицию) нужен повторный seek на текущее время с нулевым допуском (иначе кадр не перерисуется).
+- **`VideoAnalyzer`** → `VideoTimeline`: один проход `AVAssetReader` (кадры 512 px), отпечаток каждого кадра (гистограммы 3×16) → `SceneCutDetector` (скачок расстояния > 0.25 и > 4× медианы последних 15 кадров, сцена ≥ 0.5 с); `Analyzer` на ключевых кадрах (3 в секунду + первый кадр каждой сцены), параллельно чтению. Внутри сцены (`TimelineBuilder`): медиана 5 ключевых кадров → двусторонний гауссов фильтр (σ 1.5 с по времени × σ 0.2 по отпечатку) с локальной линейной регрессией (не запаздывает на плавной смене света, не тянет края сцены к середине); усиления — в логарифме. На смене сцены интерполяции нет. `Params` (CC, Black Point, Sharpness, Shadows) — медиана по ключевым кадрам, одни на ролик. Прогресс — колбэк, отмена — отменой задачи.
+- **LUT на кадр — `keyframeBlend` (решение по замерам, `video-bench --compare-strategies`, M1)**: `Pipeline.apply(params, blending: a, b, weight:, to:)` — LUT Color Correction строятся только для двух соседних ключевых кадров (они в кэше), результаты смешиваются `CIDissolveTransition`, сила локального контраста интерполируется. Построение кадра 2.2–2.7 мс против 7.0–7.4 мс у `perFrame` (LUT 48³ на каждом кадре), мерцание то же (добавлено коррекцией p99 0.0033 / 0.0081 у обоих). `quantized` (модель по шагам 0.5 с, LUT из кэша) — дешевле (1.6–2.0 мс), но ступеньки: добавленное мерцание макс 0.027–0.039 — отвергнут.
+- **`VideoExporter`**: `AVAssetReaderTrackOutput` → `FrameProcessor` (режим «результат») → BGRA Rec.709 из пула `AVAssetWriterInputPixelBufferAdaptor` → `AVAssetWriter`; кодек как у исходника (HEVC → HEVC, иначе H.264), битрейт = исходному (`estimatedDataRate`), Rec.709; размер и `transform` как у исходника; все аудиодорожки passthrough (`outputSettings: nil`, у iPhone и вторая — APAC); метаданные: дата съёмки (или `creationDate` файла), геометка, производитель, модель, ПО; таймкод-трек GoPro не переносится. Запись в скрытый `.partial` рядом с результатом, перенос на место после `finishWriting`; отмена и ошибка удаляют временный файл. **Отмена — только флаг**: `reader.cancelReading()` / `writer.cancelWriting()` вызываются, когда очереди дорожек уже вышли из перекачки (`ExportJob.stop()`); вызов `cancelReading()` во время `copyNextSampleBuffer()` на другой очереди — гонка в AVFoundation (двойное освобождение буфера, SIGTRAP, ловилось тестом отмены при параллельных тестах). Прогресс по времени записанных кадров, не больше 0.99 до закрытия файла. Каждый кадр — в своём `autoreleasepool` (иначе память росла с длиной ролика).
+- **HDR (HLG/PQ, iPhone)**: если композиции объявить Rec.709, AVFoundation сам переводит HDR в SDR, но по-разному: `AVAssetReader` обрезает (красный подводной сцены пропадает), генератор кадров и плеер — тонально. Поэтому у HDR-источника свойства цвета композиции не задаются, обработчик везде получает один HDR-кадр и сам переводит его в SDR (`CIToneMapHeadroom`, iOS 18+/macOS 15+; на iOS 17 — перевод AVFoundation) и в охват Rec.709; выход композиции помечен как источник. Анализ и экспорт читают HDR-трек в 10 бит 4:2:0 с пометкой HLG/PQ, `FrameProcessor` переводит в SDR, экспорт рендерит сразу в BGRA Rec.709 (`FrameWriter`). На iOS 17 без `CIToneMapHeadroom` блики HDR в анализе и экспорте обрезаются.
+- **Ловушка SwiftPM**: бинарник помечается SDK, равным минимальной версии платформы пакета (`sdk 14.0`), и AVFoundation тогда отдаёт HLG-кадры в старой шкале (≈ в 3 раза ярче). Приложение (Xcode, SDK 27) видит новую шкалу. Поэтому `tools/video-bench` объявлен `macOS 27`; тесты пакета (`swift test`, SDK 14) HDR не проверяют.
+- **Метрика мерцания** `FlickerMetrics`: средние линейные каналы каждого кадра (270 px), `ln(mean + 0.01)`; «добавлено коррекцией» = max по каналам |Δln результата − Δln исходника| между соседними кадрами (кадры смены сцены не считаются).
+
+## video-bench
+
+Папка роликов (MP4, MOV, M4V) → `index.html`: кадры 0/25/50/75 % «до | после» и split, графики таймлайна (усиления каналов, вуаль, 3C, локальный контраст, вибранс, CC; точки — ключевые кадры до сглаживания; пунктир — смены сцены), мерцание по кадрам, замеры (анализ, превью 4K/1080p через AVAssetReader, экспорт, пиковая память) и экспортированные `<имя>-corrected.mp4|mov`.
+
+```bash
+swift run -c release --package-path tools/video-bench video-bench samples -o build/video-bench
+open build/video-bench/index.html
+```
+
+Флаги: `--no-export`, `--compare-strategies` (стратегии LUT: время кадра, экспорт без записи, мерцание), `--strategy perFrame|quantized|keyframeBlend`, `--loop-seconds 60` (зацикленный ролик из самого длинного через `AVMutableComposition` — только замер скорости), `--set tool=value`, `--leak-check N` (N раз анализ + экспорт первого ролика, footprint по проходам, рост после прогрева, порог ≤ 2 МБ). Кадры «до/после» читаются треком через `FrameProcessor`; композиция — только в замере скорости превью. Большие файлы — только в `build/` (gitignored), не в `samples/`.
 
 ## engine-bench
 

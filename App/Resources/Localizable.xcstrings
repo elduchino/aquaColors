@@ -1,18 +1,306 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "skeleton.message" : {
-      "comment" : "Temporary placeholder on the start screen until the gallery exists.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The gallery is coming soon."
+  "sourceLanguage": "en",
+  "strings": {
+    "tool.colorCorrection": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color Correction"
+          }
+        }
+      }
+    },
+    "video.analyzing": {
+      "comment": "Debug video screen: progress of scene analysis before playback.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyzing video"
+          }
+        }
+      }
+    },
+    "video.cancel": {
+      "comment": "Cancel the export.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "video.choose": {
+      "comment": "Debug video screen (stage 2): opens the photo picker for videos.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Video"
+          }
+        }
+      }
+    },
+    "video.empty": {
+      "comment": "Debug video screen: placeholder before a video is chosen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a video to test color correction, split view and export."
+          }
+        }
+      }
+    },
+    "video.export": {
+      "comment": "Debug video screen: start export.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "video.exportAgain": {
+      "comment": "Debug video screen: export once more.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Again"
+          }
+        }
+      }
+    },
+    "video.exported": {
+      "comment": "Debug video screen: export completed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export finished"
+          }
+        }
+      }
+    },
+    "video.exporting": {
+      "comment": "Debug video screen: export progress.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporting"
+          }
+        }
+      }
+    },
+    "video.failed": {
+      "comment": "Debug video screen: loading or analysis failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open the video"
+          }
+        }
+      }
+    },
+    "video.loading": {
+      "comment": "Debug video screen: the picked video is being copied.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading…"
+          }
+        }
+      }
+    },
+    "video.mode.original": {
+      "comment": "Compare mode: original video (also shown while holding a finger on the frame).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
+    "video.mode.result": {
+      "comment": "Compare mode: corrected video.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result"
+          }
+        }
+      }
+    },
+    "video.mode.split": {
+      "comment": "Compare mode: original on the left, result on the right.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split"
+          }
+        }
+      }
+    },
+    "video.mute": {
+      "comment": "Accessibility label of the mute button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mute"
+          }
+        }
+      }
+    },
+    "video.pause": {
+      "comment": "Accessibility label of the pause button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      }
+    },
+    "video.play": {
+      "comment": "Accessibility label of the play button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
+          }
+        }
+      }
+    },
+    "video.preview": {
+      "comment": "Debug: preview resolution picker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview size"
+          }
+        }
+      }
+    },
+    "video.preview.1080": {
+      "comment": "Debug: preview at 1080p.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1080p"
+          }
+        }
+      }
+    },
+    "video.preview.full": {
+      "comment": "Debug: preview at full resolution.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full"
+          }
+        }
+      }
+    },
+    "video.saveToPhotos": {
+      "comment": "Save the exported video to the photo library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Photos"
+          }
+        }
+      }
+    },
+    "video.saved": {
+      "comment": "The exported video is in the photo library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to Photos"
+          }
+        }
+      }
+    },
+    "video.saving": {
+      "comment": "Saving to the photo library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving…"
+          }
+        }
+      }
+    },
+    "video.splitLine": {
+      "comment": "Accessibility label of the draggable split divider.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split line"
+          }
+        }
+      }
+    },
+    "video.unmute": {
+      "comment": "Accessibility label of the unmute button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmute"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

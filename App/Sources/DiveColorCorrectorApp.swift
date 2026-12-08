@@ -4,7 +4,7 @@ import SwiftUI
 struct DiveColorCorrectorApp: App {
     var body: some Scene {
         WindowGroup {
-            RootView()
+            VideoPrototypeView()
         }
     }
 }
