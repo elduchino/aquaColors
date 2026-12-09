@@ -1,6 +1,906 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "access.allow": {
+      "comment": "S03 / gallery: shows the system Photos access dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow access"
+          }
+        }
+      }
+    },
+    "access.message": {
+      "comment": "S03 text (spec section 5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app needs access to your photos and videos to correct their colors. Your media is processed on your device and is never uploaded."
+          }
+        }
+      }
+    },
+    "access.notNow": {
+      "comment": "S03: skip the access request.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "access.title": {
+      "comment": "S03 title (spec section 5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access your dives"
+          }
+        }
+      }
+    },
+    "editor.analyzing": {
+      "comment": "Overlay while the photo is analyzed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Wand…"
+          }
+        }
+      }
+    },
+    "editor.backToEditing": {
+      "comment": "Pencil icon in Original mode (spec appendix B).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to editing"
+          }
+        }
+      }
+    },
+    "editor.backToGallery": {
+      "comment": "Editor grid icon: back to the gallery.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to gallery"
+          }
+        }
+      }
+    },
+    "editor.cancel": {
+      "comment": "Cancel a dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "editor.canvas": {
+      "comment": "VoiceOver label of the photo area.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
+    "editor.canvas.hint": {
+      "comment": "VoiceOver hint of the photo area.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold to see the original. Pinch to zoom, double-tap for 100%."
+          }
+        }
+      }
+    },
+    "editor.compare": {
+      "comment": "Split icon: Result → Split → Original.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compare"
+          }
+        }
+      }
+    },
+    "editor.compare.original": {
+      "comment": "Compare mode.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
+    "editor.compare.result": {
+      "comment": "Compare mode.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result"
+          }
+        }
+      }
+    },
+    "editor.compare.split": {
+      "comment": "Compare mode.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split"
+          }
+        }
+      }
+    },
+    "editor.error.notFound": {
+      "comment": "Editor load error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file is no longer in your library."
+          }
+        }
+      }
+    },
+    "editor.error.undecodable": {
+      "comment": "Editor load error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file can't be read."
+          }
+        }
+      }
+    },
+    "editor.exposure.input": {
+      "comment": "Keyboard input for Exposure.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposure"
+          }
+        }
+      }
+    },
+    "editor.exposure.message": {
+      "comment": "Exposure input.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a value from -2.0 to +2.0 EV in steps of 0.1."
+          }
+        }
+      }
+    },
+    "editor.exposure.placeholder": {
+      "comment": "Exposure input placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.0"
+          }
+        }
+      }
+    },
+    "editor.failed": {
+      "comment": "Editor load error title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open this file"
+          }
+        }
+      }
+    },
+    "editor.off": {
+      "comment": "Magic Wand state.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "editor.ok": {
+      "comment": "Confirm a dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "editor.on": {
+      "comment": "Magic Wand state.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        }
+      }
+    },
+    "editor.original": {
+      "comment": "Badge over the photo while the original is shown.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
+    "editor.presets": {
+      "comment": "Presets button left of the slider (spec appendix A).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presets"
+          }
+        }
+      }
+    },
+    "editor.prompt.continue": {
+      "comment": "Restore the saved session (spec section 7).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue editing"
+          }
+        }
+      }
+    },
+    "editor.prompt.discard": {
+      "comment": "Discard the editing session.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "editor.prompt.leave": {
+      "comment": "Leaving the editor with unsaved edits (spec section 7).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save changes?"
+          }
+        }
+      }
+    },
+    "editor.prompt.leave.message": {
+      "comment": "Leaving the editor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save your edits to continue later, or discard them."
+          }
+        }
+      }
+    },
+    "editor.prompt.reset": {
+      "comment": "Reset to auto.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "editor.prompt.resetToAuto": {
+      "comment": "Magic Wand tapped again after manual changes (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to auto?"
+          }
+        }
+      }
+    },
+    "editor.prompt.resetToAuto.message": {
+      "comment": "Reset to auto dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your manual changes will be replaced with Magic Wand values."
+          }
+        }
+      }
+    },
+    "editor.prompt.resume": {
+      "comment": "The file has a saved editing session.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue editing?"
+          }
+        }
+      }
+    },
+    "editor.prompt.resume.message": {
+      "comment": "Resume dialog.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have saved edits for this photo."
+          }
+        }
+      }
+    },
+    "editor.prompt.revert": {
+      "comment": "Revert confirmation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revert to original?"
+          }
+        }
+      }
+    },
+    "editor.prompt.revert.message": {
+      "comment": "Revert confirmation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All changes to this photo will be removed."
+          }
+        }
+      }
+    },
+    "editor.prompt.save": {
+      "comment": "Save the editing session.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "editor.prompt.startOver": {
+      "comment": "Discard the saved session and run Magic Wand again.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start over"
+          }
+        }
+      }
+    },
+    "editor.revert": {
+      "comment": "Revert all edits to the original (spec section 7).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revert"
+          }
+        }
+      }
+    },
+    "editor.splitLine": {
+      "comment": "VoiceOver label of the split line.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split line"
+          }
+        }
+      }
+    },
+    "editor.value": {
+      "comment": "VoiceOver label of the value next to the slider.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Value"
+          }
+        }
+      }
+    },
+    "editor.value.hint": {
+      "comment": "VoiceOver hint of the value.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-tap to reset."
+          }
+        }
+      }
+    },
+    "editor.value.hintExposure": {
+      "comment": "VoiceOver hint of the Exposure value.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-tap to reset. Touch and hold to type a value."
+          }
+        }
+      }
+    },
+    "editor.value.reset": {
+      "comment": "VoiceOver action: reset the tool (D9).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "gallery.cancel": {
+      "comment": "Leave multiple selection.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "gallery.cell.photo %@": {
+      "comment": "VoiceOver label of a photo thumbnail; argument is the date.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo, %@"
+          }
+        }
+      }
+    },
+    "gallery.cell.video %@ %@": {
+      "comment": "VoiceOver label of a video thumbnail: duration, date.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video, %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "gallery.changeGrid": {
+      "comment": "Gallery grid icon: 3 → 4 → 2 columns (D5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change grid"
+          }
+        }
+      }
+    },
+    "gallery.correct %lld": {
+      "comment": "Gallery bottom button for 2–30 files (S12 stub until stage 5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Correct %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Correct %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gallery.denied.message": {
+      "comment": "Gallery empty state when access is denied.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Access to Photos is turned off. Turn it on in Settings to choose photos and videos to correct."
+          }
+        }
+      }
+    },
+    "gallery.editSelected": {
+      "comment": "Gallery bottom button (spec section 6).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Selected Photos"
+          }
+        }
+      }
+    },
+    "gallery.empty.message": {
+      "comment": "Empty library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos and videos from your dives will appear here."
+          }
+        }
+      }
+    },
+    "gallery.empty.title": {
+      "comment": "Empty library.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photos or videos yet"
+          }
+        }
+      }
+    },
+    "gallery.limited.count %lld": {
+      "comment": "Limited access banner (spec section 5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You selected %lld photo"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "You selected %lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gallery.limitedEmpty.message": {
+      "comment": "Limited access, nothing selected.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You allowed access to selected photos only. Choose the photos and videos you want to correct."
+          }
+        }
+      }
+    },
+    "gallery.limitedEmpty.title": {
+      "comment": "Limited access, nothing selected.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No photos selected yet"
+          }
+        }
+      }
+    },
+    "gallery.maximum": {
+      "comment": "Selection limit hint (spec section 6).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum 30 at a time"
+          }
+        }
+      }
+    },
+    "gallery.noAccess.title": {
+      "comment": "Gallery empty state without Photos access.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your dives, in true color"
+          }
+        }
+      }
+    },
+    "gallery.notDetermined.message": {
+      "comment": "Gallery empty state after «Not now».",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow access to your library to choose photos and videos to correct. Everything is processed on your device."
+          }
+        }
+      }
+    },
+    "gallery.openSettings": {
+      "comment": "Opens the app page in system Settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "gallery.selectMore": {
+      "comment": "Limited access: opens the system picker (spec appendix B).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select more photos"
+          }
+        }
+      }
+    },
+    "header.export": {
+      "comment": "Header download icon: export (inactive in the gallery).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "header.help": {
+      "comment": "Header icon «?» (stub until stage 6).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
+    "header.settings": {
+      "comment": "Header gear icon (stub until stage 6).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "stub.batch": {
+      "comment": "Stub sheet title (S12).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch correction"
+          }
+        }
+      }
+    },
+    "stub.export": {
+      "comment": "Stub sheet title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "stub.help": {
+      "comment": "Stub sheet title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
+    "stub.message": {
+      "comment": "Stub sheet text for features of later stages.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming in a later build."
+          }
+        }
+      }
+    },
+    "stub.ok": {
+      "comment": "Close the stub sheet.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "stub.presets": {
+      "comment": "Stub sheet title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presets"
+          }
+        }
+      }
+    },
+    "stub.settings": {
+      "comment": "Stub sheet title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "tool.blackPoint": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Point"
+          }
+        }
+      }
+    },
+    "tool.brightness": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness"
+          }
+        }
+      }
+    },
     "tool.colorCorrection": {
       "comment": "Tool name (spec section 8).",
       "extractionState": "manual",
@@ -9,6 +909,150 @@
           "stringUnit": {
             "state": "translated",
             "value": "Color Correction"
+          }
+        }
+      }
+    },
+    "tool.contrast": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrast"
+          }
+        }
+      }
+    },
+    "tool.exposure": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposure"
+          }
+        }
+      }
+    },
+    "tool.highlights": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights"
+          }
+        }
+      }
+    },
+    "tool.hue": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hue"
+          }
+        }
+      }
+    },
+    "tool.magicWand": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Wand"
+          }
+        }
+      }
+    },
+    "tool.saturation": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturation"
+          }
+        }
+      }
+    },
+    "tool.shadows": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadows"
+          }
+        }
+      }
+    },
+    "tool.sharpness": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharpness"
+          }
+        }
+      }
+    },
+    "tool.vignette": {
+      "comment": "Tool name (spec section 8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vignette"
+          }
+        }
+      }
+    },
+    "value.degrees %lld": {
+      "comment": "VoiceOver value of Hue.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld degree"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld degrees"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "value.ev %@": {
+      "comment": "VoiceOver value of Exposure.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ EV"
           }
         }
       }
@@ -45,6 +1089,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose Video"
+          }
+        }
+      }
+    },
+    "video.debugTitle": {
+      "comment": "Navigation title of the temporary video screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video (debug)"
           }
         }
       }

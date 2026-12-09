@@ -5,8 +5,10 @@ import SwiftUI
 
 /// Отладочный экран-прототип видео (этап 2): выбор ролика, плеер с композицией, Color Correction,
 /// цикл Результат → Split → Оригинал, перетаскивание линии, удержание = оригинал, экспорт.
-/// На этапе 4 его заменит S09.
+/// На этапе 4 его заменит S09. С этапа 3 открывается из галереи по тапу на видео (`assetID`);
+/// назад — системная кнопка навигации.
 struct VideoPrototypeView: View {
+    var assetID: String?
     @State private var model = VideoPrototypeModel()
     @State private var pickerItem: PhotosPickerItem?
 
@@ -29,11 +31,16 @@ struct VideoPrototypeView: View {
         .onChange(of: pickerItem) { _, item in
             if let item { model.load(item) }
         }
+        .task {
+            if let assetID, model.phase == .empty { model.load(assetID: assetID) }
+        }
+        .onDisappear { model.stop() }
+        .navigationTitle(Text("video.debugTitle"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var header: some View {
         HStack {
-            Text(verbatim: AppInfo.displayName).font(.headline)
             Spacer()
             // Без перекодирования: HEVC остаётся HEVC (иначе PhotosPicker может отдать H.264).
             PhotosPicker(selection: $pickerItem, matching: .videos, preferredItemEncoding: .current, photoLibrary: .shared()) {

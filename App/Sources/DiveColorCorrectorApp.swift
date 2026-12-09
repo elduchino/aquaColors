@@ -1,10 +1,16 @@
+import SwiftData
 import SwiftUI
 
 @main
 struct DiveColorCorrectorApp: App {
+    init() {
+        LaunchMetrics.mark("app.init")
+    }
+
     var body: some Scene {
         WindowGroup {
-            VideoPrototypeView()
+            RootView()
         }
+        .modelContainer(for: EditSessionRecord.self)
     }
 }

@@ -1,0 +1,200 @@
+import Photos
+import SwiftUI
+
+/// S06: шапка, плашка Limited, сетка медиа, нижняя кнопка; пустые состояния доступа и библиотеки.
+struct GalleryView: View {
+    let access: PhotoAccess
+    @Bindable var model: GalleryModel
+    let open: (MediaRoute) -> Void
+    @State private var stub: StubFeature?
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        VStack(spacing: 0) {
+            AppHeader(trailing: [
+                .init(systemImage: "square.and.arrow.down", label: "header.export", identifier: "header.export",
+                      isEnabled: false) {},
+                .init(systemImage: gridIcon, label: "gallery.changeGrid", identifier: "gallery.grid") {
+                    model.density = model.density.next
+                },
+            ]) { stub = $0 }
+            if access.state == .limited, model.count > 0 {
+                LimitedBanner(count: model.count) { access.presentLimitedPicker() }
+            }
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if access.state.canRead, model.count > 0 {
+                bottomBar
+            }
+        }
+        .background(Color(.systemBackground))
+        .sheet(item: $stub) { StubSheet(feature: $0) }
+        .onAppear { if access.state.canRead, !model.isLoaded { model.load() } }
+        .onChange(of: access.state) { _, state in if state.canRead { model.load() } }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var gridIcon: String {
+        switch model.density {
+        case .two: "square.grid.2x2"
+        case .three: "square.grid.3x3"
+        case .four: "square.grid.4x3.fill"
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch access.state {
+        case .notDetermined:
+            EmptyStateView(systemImage: "photo.on.rectangle.angled", title: "gallery.noAccess.title",
+                           message: "gallery.notDetermined.message") {
+                Button("access.allow") { Task { await access.request() } }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("gallery.allowAccess")
+            }
+        case .denied:
+            EmptyStateView(systemImage: "lock.shield", title: "gallery.noAccess.title",
+                           message: "gallery.denied.message") {
+                Button("gallery.openSettings") { access.openSettings() }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("gallery.openSettings")
+            }
+        case .full, .limited:
+            if !model.isLoaded {
+                ProgressView()
+            } else if model.count == 0 {
+                if access.state == .limited {
+                    EmptyStateView(systemImage: "checkmark.circle", title: "gallery.limitedEmpty.title",
+                                   message: "gallery.limitedEmpty.message") {
+                        Button("gallery.selectMore") { access.presentLimitedPicker() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                } else {
+                    EmptyStateView(systemImage: "photo.stack", title: "gallery.empty.title",
+                                   message: "gallery.empty.message") { EmptyView() }
+                }
+            } else {
+                grid
+            }
+        }
+    }
+
+    private var grid: some View {
+        GeometryReader { proxy in
+            let columns = model.density.columns
+            let side = proxy.size.width / CGFloat(columns)
+            ScrollView {
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(side), spacing: 0), count: columns), spacing: 0) {
+                    ForEach(0..<model.count, id: \.self) { index in
+                        GalleryCell(model: model, index: index, side: side, revision: model.revision) { route in open(route) }
+                    }
+                }
+            }
+            .onAppear { model.setCellSide(side, scale: displayScale) }
+            .onChange(of: side) { _, side in model.setCellSide(side, scale: displayScale) }
+            .accessibilityIdentifier("gallery.grid.scroll")
+        }
+    }
+
+    private var bottomBar: some View {
+        VStack(spacing: 6) {
+            if model.selection.limitHintVisible {
+                Text("gallery.maximum")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("gallery.maximumHint")
+            }
+            ZStack {
+                mainButton
+                if model.selection.isActive {
+                    HStack {
+                        Button("gallery.cancel") {
+                            withAnimation(.snappy) { model.selection.cancel() }
+                        }
+                        .frame(minWidth: 44, minHeight: 44)
+                        .accessibilityIdentifier("gallery.cancelSelection")
+                        Spacer()
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+
+    @ViewBuilder
+    private var mainButton: some View {
+        switch model.selection.bottomState {
+        case .editSelectedDisabled, .editSelected:
+            Button {
+                if let route = model.routeForSingleSelection() {
+                    model.selection.cancel()
+                    open(route)
+                }
+            } label: {
+                Text("gallery.editSelected").frame(minWidth: 180, minHeight: 32)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(model.selection.bottomState == .editSelectedDisabled)
+            .accessibilityIdentifier("gallery.editSelected")
+        case .correct, .maximumReached:
+            // Пакет S12 — этап 5 (D13): кнопка и лимит работают по ТЗ, тап — заглушка.
+            Button {
+                stub = .batch
+            } label: {
+                Text("gallery.correct \(model.selection.count)").frame(minWidth: 180, minHeight: 32)
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("gallery.correct")
+        }
+    }
+}
+
+/// Плашка Limited: «You selected N photos» + Select more photos (системный выбор).
+private struct LimitedBanner: View {
+    let count: Int
+    let selectMore: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("gallery.limited.count \(count)")
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("gallery.selectMore", action: selectMore)
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("gallery.selectMore")
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 4)
+        .background(Color.accentColor.opacity(0.12))
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// Пустое состояние: иконка, заголовок, текст и действие. Не выглядит как ошибка.
+struct EmptyStateView<Action: View>: View {
+    let systemImage: String
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+    @ViewBuilder let action: () -> Action
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 48))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(title).font(.title3.bold()).multilineTextAlignment(.center)
+                Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                action().padding(.top, 6)
+            }
+            .padding(32)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 80)
+        }
+    }
+}

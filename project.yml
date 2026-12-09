@@ -43,6 +43,34 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
+  # Unit-тесты логики приложения (Swift Testing): галерея, модель редактора, сессии.
+  DiveColorCorrectorTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - App/Tests/Unit
+    dependencies:
+      - target: DiveColorCorrector
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.alfapine.divecolorcorrector.tests
+        TARGETED_DEVICE_FAMILY: "1"
+
+  # UI-смоук: галерея → редактор → назад. Нужен доступ к «Фото» и хотя бы одно фото в симуляторе.
+  DiveColorCorrectorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - App/Tests/UI
+    dependencies:
+      - target: DiveColorCorrector
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.alfapine.divecolorcorrector.uitests
+        TARGETED_DEVICE_FAMILY: "1"
+
 schemes:
   DiveColorCorrector:
     build:
@@ -54,5 +82,7 @@ schemes:
       config: Debug
       targets:
         - package: AquaEngine/AquaEngineTests
+        - DiveColorCorrectorTests
+        - DiveColorCorrectorUITests
     archive:
       config: Release

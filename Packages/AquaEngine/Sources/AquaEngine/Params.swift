@@ -27,3 +27,24 @@ public struct Params: Hashable, Sendable {
         return (clamped * 100).rounded() / 100
     }
 }
+
+/// Сессия правок файла хранит `Params` (этап 3). Кодируется словарём `Tool.rawValue → значение`
+/// только для значений, отличных от нейтральных; неизвестные ключи (инструмент из будущей версии)
+/// пропускаются, значения при чтении снова ограничиваются диапазоном.
+extension Params: Codable {
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode([String: Double].self)
+        self.init()
+        for (key, value) in raw {
+            if let tool = Tool(rawValue: key) { self[tool] = value }
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        var raw: [String: Double] = [:]
+        for (tool, value) in values { raw[tool.rawValue] = value }
+        try container.encode(raw)
+    }
+}

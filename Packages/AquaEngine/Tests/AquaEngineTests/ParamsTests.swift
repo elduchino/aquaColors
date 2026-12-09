@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 @testable import AquaEngine
 
 struct ParamsTests {
@@ -61,5 +62,24 @@ struct ParamsTests {
         params[.saturation] = 1.7
         params[.saturation] = 1.001
         #expect(params == Params())
+    }
+}
+
+struct ParamsCodingTests {
+    @Test func roundTripKeepsValues() throws {
+        var params = Params()
+        params[.colorCorrection] = 0.83
+        params[.hue] = -12.5
+        params[.exposure] = 1.2
+        let data = try JSONEncoder().encode(params)
+        #expect(try JSONDecoder().decode(Params.self, from: data) == params)
+    }
+
+    @Test func decodingClampsAndSkipsUnknownTools() throws {
+        let json = Data(#"{"saturation": 5, "future": 1, "hue": 10.004}"#.utf8)
+        let params = try JSONDecoder().decode(Params.self, from: json)
+        #expect(params[.saturation] == 2)
+        #expect(params[.hue] == 10)
+        #expect(params[.colorCorrection] == 0)
     }
 }

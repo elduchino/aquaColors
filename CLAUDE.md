@@ -31,7 +31,7 @@ xcodegen generate
 swift test --package-path Packages/AquaEngine
 ```
 
-Тесты движка на симуляторе:
+Тесты движка и приложения на симуляторе (схема включает `DiveColorCorrectorTests` — Swift Testing, модели галереи и редактора — и `DiveColorCorrectorUITests` — 3 сценария XCUITest; UI-тестам нужны доступ к фото и хотя бы одно фото в медиатеке: `xcrun simctl privacy booted grant photos com.alfapine.divecolorcorrector`):
 
 ```bash
 xcodebuild -project DiveColorCorrector.xcodeproj -scheme DiveColorCorrector -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build/DerivedData test
@@ -45,9 +45,11 @@ xcodebuild -project DiveColorCorrector.xcodeproj -scheme DiveColorCorrector -des
 
 Запуск: `build/DerivedData/Build/Products/Debug-iphonesimulator/DiveColorCorrector.app` на симуляторе.
 
-Видео в симулятор (после запуска симулятора): `xcrun simctl addmedia booted samples/GX010002.MP4`. Скриншот: `xcrun simctl io booted screenshot build/shot.png`.
+Медиатека симулятора (после запуска симулятора): `xcrun simctl addmedia booted samples/*.JPG samples/GX010002.MP4`; ~1000 синтетических кадров для замера галереи: `swift tools/sim-library.swift build/sim-library 1000 && xcrun simctl addmedia booted build/sim-library/*.jpg`. Сброс доступа к фото (снова покажет S03): `xcrun simctl privacy booted reset photos com.alfapine.divecolorcorrector`. Скриншот: `xcrun simctl io booted screenshot build/shot.png`.
 
-Сейчас вместо `RootView` открывается отладочный экран видео (`App/Sources/VideoPrototype/`, этап 2; на этапе 4 его заменит S09): выбор ролика, плеер, Color Correction, цикл Результат → Split → Оригинал, перетаскивание линии, удержание = оригинал, превью Full/1080p, экспорт с отменой, Save to Photos.
+Замеры: запуск с `SIMCTL_CHILD_AQUA_TIMING=1 xcrun simctl launch …` печатает отметки `[timing]`; холодный старт и Magic Wand пишутся и в журнал: `xcrun simctl spawn booted log show --last 10m --info --predicate 'subsystem == "com.alfapine.divecolorcorrector"'`, ползунок → кадр — уровень debug (`log stream --level debug`).
+
+Корень — `RootView`: S03, пока доступ `notDetermined`, иначе галерея S06 в `NavigationStack`; фото открывает редактор S08, видео — отладочный экран этапа 2 (`App/Sources/VideoPrototype/`, до S09 на этапе 4).
 
 Реальное устройство — iPhone 12 владельца (кабель, Developer Mode), Team ID `255X9YSB52`, bundle `com.alfapine.divecolorcorrector`.
 
@@ -56,19 +58,31 @@ xcodebuild -project DiveColorCorrector.xcodeproj -scheme DiveColorCorrector -des
 ```
 project.yml              описание Xcode-проекта (XcodeGen)
 App/Info.plist           пишется вручную
-App/Sources/             SwiftUI-приложение
+App/Sources/             SwiftUI-приложение: RootView, Shared/ (AppInfo, AppHeader и заглушки, LaunchMetrics),
+                         Features/Permissions (S03, PhotoAccess), Features/Gallery (S06), Features/Editor (S08/S10),
+                         VideoPrototype/ (отладочный экран видео этапа 2)
+App/Tests/Unit, App/Tests/UI  тесты приложения (Swift Testing, XCUITest)
 App/Resources/           Localizable.xcstrings, PrivacyInfo.xcprivacy
 Packages/AquaEngine/     движок без UI и его тесты (+ AquaEngineTestSupport: синтетика, ΔE2000; AquaVideo: видео)
 tools/engine-bench/      macOS-утилита «папка кадров → index.html до/после»
 tools/video-bench/       macOS-утилита «папка роликов → index.html + экспортированные MP4»
+tools/sim-library.swift  синтетические JPEG для медиатеки симулятора
 samples/                 кадры и ролики владельца (в .gitignore)
-docs/                    план, ТЗ, название, брифы этапов 1 и 2
+docs/                    план, ТЗ, название, брифы этапов 1–3
 ```
+
+## Приложение (этап 3)
+
+- **Галерея** (`GalleryModel`): `PHFetchResult` по индексу (новые сверху), `PHCachingImageManager` с окном ±60 ячеек, обновление через `PHPhotoLibraryChangeObserver` (обработчик `nonisolated`, на главный поток — `Task { @MainActor }`). Выбор до 30 (`GallerySelection`), плотность 3 → 4 → 2 в `UserDefaults` (`gallery.gridColumns`). `PHPhotoLibraryPreventAutomaticLimitedAccessAlert` в `Info.plist`.
+- **Редактор**: `EditorModel` — чистая логика (D9–D12, сессии, сравнение), тестируется без UI; `PhotoEditorController` — загрузка (`PhotoLoader`: JPEG/HEIC, RAW-only через `CIRAWFilter`, пара RAW+JPEG → JPEG), Magic Wand на полном кадре, рендер; `PhotoRenderer` — превью-растр RGBAh под экран (детальная копия до 4096 px при увеличении), кадры на фоновой очереди, промежуточные запросы ползунка отбрасываются; `PhotoCanvas` — `MTKView` (рисует по запросу) с общим `VideoCompositionFactory.context`, Display P3, split в пикселях drawable.
+- **Сессии** — SwiftData `EditSessionRecord` по `PHAsset.localIdentifier`: `EditState` в JSON (`Params`, `autoParams`, `Analysis`, Magic Wand вкл/выкл). Кадры и имена файлов не хранятся. Автосохранение при уходе в фон.
+- Трактовки ТЗ D9–D13 (сброс двойным тапом, Magic Wand вкл/выкл, Revert, Save/Discard, пачка-заглушка) — `docs/plan.md`, раздел 5.
+- Ещё не сделано: «?», шестерёнка, экспорт, Presets, пачка — заглушка `StubSheet` «Coming in a later build».
 
 ## AquaEngine
 
 - `Tool` — 11 инструментов; порядок кейсов = порядок в ленте (D1). Magic Wand в `Tool` не входит.
-- `Params` — значения ползунков: ограничиваются диапазоном, точность 0.01. Пресеты хранят только `Params`.
+- `Params` — значения ползунков: ограничиваются диапазоном, точность 0.01. Пресеты хранят только `Params`. `Codable` — словарь `Tool.rawValue → значение` (неизвестные ключи пропускаются), хранится в сессии файла.
 - `Analysis` — модель кадра от Magic Wand (вуаль по каналам, компенсация красного/синего 3C, усиления каналов, насыщенность средних тонов, сила локального контраста + диагностика: каст, мутность, доля воды, разброс цвета). `Codable`, хранится с сессией файла. Color Correction смешивает оригинал (0) и «полную коррекцию» по `Analysis` (1).
 - `Analyzer().analyze(image)` → `MagicWandResult { analysis, params }`. Анализ всегда на копии 512 px по длинной стороне, поэтому не зависит от разрешения (превью = экспорт = кадр видео).
 - `Pipeline().apply(params, analysis:, to:)` — `CIImage` → `CIImage`, порядок `Pipeline.order` (раздел 8 ТЗ), нейтральные инструменты пропускаются (CC = 0 → пиксель-в-пиксель оригинал).

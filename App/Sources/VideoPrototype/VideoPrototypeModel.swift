@@ -78,6 +78,20 @@ final class VideoPrototypeModel {
         loadTask = Task { await performLoad(item) }
     }
 
+    /// Видео из галереи S06 (этап 3): ассет «Фото» по `localIdentifier`, без копирования файла.
+    func load(assetID: String) {
+        loadTask?.cancel()
+        exportTask?.cancel()
+        loadTask = Task { await performLoad(assetID: assetID) }
+    }
+
+    /// Уход с экрана (кнопка «назад»): остановить плеер, анализ и экспорт.
+    func stop() {
+        loadTask?.cancel()
+        exportTask?.cancel()
+        tearDownPlayer()
+    }
+
     private func performLoad(_ item: PhotosPickerItem) async {
         tearDownPlayer()
         exportPhase = .idle
@@ -88,8 +102,52 @@ final class VideoPrototypeModel {
                 return
             }
             Self.removeStaleSources(keeping: movie.url)
-            sourceURL = movie.url
-            let asset = AVURLAsset(url: movie.url)
+            await prepare(AVURLAsset(url: movie.url))
+        } catch is CancellationError {
+            phase = .empty
+        } catch {
+            phase = .failed(error.localizedDescription)
+        }
+    }
+
+    private func performLoad(assetID: String) async {
+        tearDownPlayer()
+        exportPhase = .idle
+        phase = .loading
+        guard let phAsset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
+            phase = .failed("No video")
+            return
+        }
+        let options = PHVideoRequestOptions()
+        options.version = .current
+        options.deliveryMode = .highQualityFormat
+        options.isNetworkAccessAllowed = true
+        let box: AssetBox? = await withCheckedContinuation { continuation in
+            PHImageManager.default().requestAVAsset(forVideo: phAsset, options: options,
+                                                    resultHandler: Self.avAssetHandler(continuation))
+        }
+        guard let urlAsset = box?.asset as? AVURLAsset else {
+            // Slow-motion и другие ролики-композиции отладочный экран не открывает.
+            phase = .failed("Unsupported video")
+            return
+        }
+        await prepare(urlAsset)
+    }
+
+    /// Ответ PhotoKit приходит на его очереди: замыкание создаётся вне `@MainActor`.
+    private nonisolated static func avAssetHandler(
+        _ continuation: CheckedContinuation<AssetBox?, Never>
+    ) -> @Sendable (AVAsset?, AVAudioMix?, [AnyHashable: Any]?) -> Void {
+        { asset, _, _ in continuation.resume(returning: asset.map(AssetBox.init)) }
+    }
+
+    private struct AssetBox: @unchecked Sendable {
+        let asset: AVAsset
+    }
+
+    private func prepare(_ asset: AVURLAsset) async {
+        do {
+            sourceURL = asset.url
             self.asset = asset
             duration = try await asset.load(.duration).seconds
             if let track = try await asset.loadTracks(withMediaType: .video).first {
