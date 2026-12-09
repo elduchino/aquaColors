@@ -35,4 +35,25 @@ enum LaunchMetrics {
             print(String(format: "[timing] cold start → first thumbnail %.3f s", seconds))
         }
     }
+
+    /// Память процесса (`phys_footprint`, как в Xcode и `footprint`), МБ.
+    nonisolated static func footprintMB() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return result == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : 0
+    }
+
+    /// Отметка памяти в журнал (замер открытия и закрытия редактора видео), при `AQUA_TIMING=1` — и в stdout.
+    static func logFootprint(_ event: String) {
+        let mb = footprintMB()
+        log.info("footprint \(event, privacy: .public): \(mb, format: .fixed(precision: 1)) MB")
+        if ProcessInfo.processInfo.environment["AQUA_TIMING"] != nil {
+            print(String(format: "[timing] footprint %@ %.1f MB", event, mb))
+        }
+    }
 }

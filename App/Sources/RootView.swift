@@ -17,7 +17,7 @@ struct RootView: View {
                         .navigationDestination(for: MediaRoute.self) { route in
                             switch route {
                             case .photo(let id): PhotoEditorScreen(assetID: id)
-                            case .video(let id): VideoPrototypeView(assetID: id)
+                            case .video(let id): VideoEditorScreen(assetID: id)
                             }
                         }
                 }

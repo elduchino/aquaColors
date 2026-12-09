@@ -27,6 +27,9 @@ struct EditState: Codable, Equatable, Sendable {
     var autoParams: Params
     var analysis: Analysis
     var isMagicWandOn: Bool
+    /// Видео: ссылка на кэш анализа (`VideoTimeline` в `TimelineCache`) — сам таймлайн в сессии не хранится,
+    /// `analysis` у видео не используется. У фото `nil`.
+    var timelineKey: String?
 
     /// Первое открытие: Magic Wand применён сам.
     init(magicWand result: MagicWandResult) {
@@ -68,8 +71,9 @@ protocol EditSessionStore: AnyObject {
     func delete(assetID: String)
 }
 
-/// Модель редактора фото S08 + S10 без UIKit: значения, Magic Wand, сравнение, Revert, сессия.
-/// Анализ и рендер делает `PhotoEditorController`; модель только принимает результат.
+/// Модель редактора S08 (фото) / S09 (видео) + S10 без UIKit: значения, Magic Wand, сравнение, Revert, сессия.
+/// Анализ и рендер делает контроллер (`PhotoEditorController`, `VideoEditorController`); модель только принимает
+/// результат. У видео Magic Wand — таймлайн по сценам: модель хранит только `Params` ролика и ссылку на кэш анализа.
 @MainActor
 @Observable
 final class EditorModel {
@@ -146,6 +150,16 @@ final class EditorModel {
         phase = .ready
     }
 
+    /// Continue editing, но анализа для сессии нет (видео: кэш таймлайна удалён или ролик изменён) —
+    /// сначала анализ, потом `continueSession()`. Правки сессии сохраняются.
+    func analyzeBeforeContinuing() {
+        guard pendingSession != nil else { return }
+        phase = .analyzing
+    }
+
+    /// Сохранённое состояние, найденное при открытии (до выбора Continue / Start over).
+    var pendingState: EditState? { pendingSession?.state }
+
     /// Start over: старая сессия удаляется, Magic Wand заново. Возвращает `true` — запустить анализ.
     func startOver() -> Bool {
         pendingSession = nil
@@ -159,8 +173,9 @@ final class EditorModel {
         magicWandFinished(analysis: result.analysis, params: result.params)
     }
 
-    func magicWandFinished(analysis: Analysis, params: Params) {
-        let state = EditState(analysis: analysis, autoParams: params)
+    func magicWandFinished(analysis: Analysis, params: Params, timelineKey: String? = nil) {
+        var state = EditState(analysis: analysis, autoParams: params)
+        state.timelineKey = timelineKey
         edit = state
         savedEdit = state
         selected = .magicWand

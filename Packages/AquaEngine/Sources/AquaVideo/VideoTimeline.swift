@@ -10,8 +10,10 @@ import Foundation
 ///
 /// Рекомендованные `Params` (Color Correction, Black Point, Sharpness, Shadows) одни на весь ролик —
 /// медиана по ключевым кадрам: в MVP ручная правка действует на весь клип.
-public struct VideoTimeline: Hashable, Sendable {
-    public struct Keyframe: Hashable, Sendable {
+///
+/// `Codable` — кэш анализа в приложении (повторно открытый ролик не анализируется заново).
+public struct VideoTimeline: Hashable, Sendable, Codable {
+    public struct Keyframe: Hashable, Sendable, Codable {
         /// Время кадра, с (время композиции, от начала ролика).
         public var time: Double
         /// Индекс сцены (0…).

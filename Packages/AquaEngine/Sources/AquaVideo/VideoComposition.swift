@@ -36,6 +36,8 @@ public final class VideoRenderState: @unchecked Sendable {
     private var _holdingOriginal = false
     private var frameTimes: [Double] = []
     private var buildTimes: [Double] = []
+    private var pendingCount = 0
+    private var pendingBuildTimes: [Double] = []
 
     public init(timeline: VideoTimeline = .identity, params: Params? = nil, mode: CompareMode = .result) {
         _timeline = timeline
@@ -85,6 +87,31 @@ public final class VideoRenderState: @unchecked Sendable {
             frameTimes.append(now)
             buildTimes.append(buildSeconds)
             if frameTimes.count > 120 { frameTimes.removeFirst(); buildTimes.removeFirst() }
+            pendingCount += 1
+            pendingBuildTimes.append(buildSeconds)
+            if pendingBuildTimes.count > 600 { pendingBuildTimes.removeFirst() }
+        }
+    }
+
+    /// Кадры, обработанные с прошлого вызова: число и время построения каждого (не больше 600 последних), с.
+    /// По ним приложение решает, тянет ли устройство превью в полном размере (авто-1080p).
+    public struct FrameStats: Sendable, Equatable {
+        public var count: Int
+        public var buildSeconds: [Double]
+
+        public init(count: Int, buildSeconds: [Double]) {
+            self.count = count
+            self.buildSeconds = buildSeconds
+        }
+    }
+
+    public func takeFrameStats() -> FrameStats {
+        lock.withLock {
+            defer {
+                pendingCount = 0
+                pendingBuildTimes.removeAll(keepingCapacity: true)
+            }
+            return FrameStats(count: pendingCount, buildSeconds: pendingBuildTimes)
         }
     }
 

@@ -61,6 +61,18 @@
         }
       }
     },
+    "editor.analyzingVideo": {
+      "comment": "S09: first open, Magic Wand analyzes the whole video (percent below). The original can already be played.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyzing video"
+          }
+        }
+      }
+    },
     "editor.backToEditing": {
       "comment": "Pencil icon in Original mode (spec appendix B).",
       "extractionState": "manual",
@@ -121,6 +133,18 @@
         }
       }
     },
+    "editor.canvas.video": {
+      "comment": "VoiceOver label of the video frame in the editor.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
     "editor.compare": {
       "comment": "Split icon: Result → Split → Original.",
       "extractionState": "manual",
@@ -169,6 +193,18 @@
         }
       }
     },
+    "editor.downloading": {
+      "comment": "S09: a video is being downloaded from iCloud before it opens.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading from iCloud"
+          }
+        }
+      }
+    },
     "editor.error.notFound": {
       "comment": "Editor load error.",
       "extractionState": "manual",
@@ -189,6 +225,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "This file can't be read."
+          }
+        }
+      }
+    },
+    "editor.error.videoUnavailable": {
+      "comment": "S09: Photos returned no playable video.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This video can't be opened."
           }
         }
       }
@@ -409,6 +457,18 @@
         }
       }
     },
+    "editor.prompt.resume.messageVideo": {
+      "comment": "S09: the video has a saved editing session.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have saved edits for this video."
+          }
+        }
+      }
+    },
     "editor.prompt.revert": {
       "comment": "Revert confirmation.",
       "extractionState": "manual",
@@ -429,6 +489,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "All changes to this photo will be removed."
+          }
+        }
+      }
+    },
+    "editor.prompt.revert.messageVideo": {
+      "comment": "S09 Revert confirmation message.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All changes to this video will be removed."
           }
         }
       }
@@ -1057,174 +1129,6 @@
         }
       }
     },
-    "video.analyzing": {
-      "comment": "Debug video screen: progress of scene analysis before playback.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Analyzing video"
-          }
-        }
-      }
-    },
-    "video.cancel": {
-      "comment": "Cancel the export.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel"
-          }
-        }
-      }
-    },
-    "video.choose": {
-      "comment": "Debug video screen (stage 2): opens the photo picker for videos.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose Video"
-          }
-        }
-      }
-    },
-    "video.debugTitle": {
-      "comment": "Navigation title of the temporary video screen.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video (debug)"
-          }
-        }
-      }
-    },
-    "video.empty": {
-      "comment": "Debug video screen: placeholder before a video is chosen.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a video to test color correction, split view and export."
-          }
-        }
-      }
-    },
-    "video.export": {
-      "comment": "Debug video screen: start export.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export"
-          }
-        }
-      }
-    },
-    "video.exportAgain": {
-      "comment": "Debug video screen: export once more.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export Again"
-          }
-        }
-      }
-    },
-    "video.exported": {
-      "comment": "Debug video screen: export completed.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export finished"
-          }
-        }
-      }
-    },
-    "video.exporting": {
-      "comment": "Debug video screen: export progress.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exporting"
-          }
-        }
-      }
-    },
-    "video.failed": {
-      "comment": "Debug video screen: loading or analysis failed.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not open the video"
-          }
-        }
-      }
-    },
-    "video.loading": {
-      "comment": "Debug video screen: the picked video is being copied.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loading…"
-          }
-        }
-      }
-    },
-    "video.mode.original": {
-      "comment": "Compare mode: original video (also shown while holding a finger on the frame).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Original"
-          }
-        }
-      }
-    },
-    "video.mode.result": {
-      "comment": "Compare mode: corrected video.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Result"
-          }
-        }
-      }
-    },
-    "video.mode.split": {
-      "comment": "Compare mode: original on the left, result on the right.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Split"
-          }
-        }
-      }
-    },
     "video.mute": {
       "comment": "Accessibility label of the mute button.",
       "extractionState": "manual",
@@ -1261,86 +1165,86 @@
         }
       }
     },
-    "video.preview": {
-      "comment": "Debug: preview resolution picker.",
+    "video.preview1080": {
+      "comment": "S09: small label over the frame when the preview was reduced to 1080p because the device can't play full size smoothly. Export stays full resolution.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preview size"
+            "value": "1080p preview"
           }
         }
       }
     },
-    "video.preview.1080": {
-      "comment": "Debug: preview at 1080p.",
+    "video.time.duration": {
+      "comment": "VoiceOver label of the time on the right of the timeline when it shows the duration.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1080p"
+            "value": "Duration"
           }
         }
       }
     },
-    "video.preview.full": {
-      "comment": "Debug: preview at full resolution.",
+    "video.time.hintDuration": {
+      "comment": "VoiceOver hint of the remaining-time label.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Full"
+            "value": "Double-tap to show the duration."
           }
         }
       }
     },
-    "video.saveToPhotos": {
-      "comment": "Save the exported video to the photo library.",
+    "video.time.hintRemaining": {
+      "comment": "VoiceOver hint of the duration label.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save to Photos"
+            "value": "Double-tap to show the remaining time."
           }
         }
       }
     },
-    "video.saved": {
-      "comment": "The exported video is in the photo library.",
+    "video.time.remaining": {
+      "comment": "VoiceOver label of the time on the right of the timeline when it shows the remaining time.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saved to Photos"
+            "value": "Remaining time"
           }
         }
       }
     },
-    "video.saving": {
-      "comment": "Saving to the photo library.",
+    "video.timeline": {
+      "comment": "VoiceOver label of the video timeline slider.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saving…"
+            "value": "Timeline"
           }
         }
       }
     },
-    "video.splitLine": {
-      "comment": "Accessibility label of the draggable split divider.",
+    "video.timeline.value %@ %@": {
+      "comment": "VoiceOver value of the timeline: current time of duration, e.g. 0:05 of 0:13.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Split line"
+            "value": "%1$@ of %2$@"
           }
         }
       }

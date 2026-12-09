@@ -19,7 +19,7 @@ public struct VideoAnalyzer: Sendable {
     public init() {}
 
     /// - Parameter progress: 0…1 по времени прочитанных кадров (вызывается из фоновой очереди).
-    /// Отмена — отменой задачи (`CancellationError`).
+    /// Отмена — отменой задачи (`CancellationError`, проверяется на каждом кадре).
     public func analyze(asset: AVAsset, progress: (@Sendable (Double) -> Void)? = nil) async throws -> VideoTimeline {
         let duration = try await asset.load(.duration).seconds
         guard let track = try await asset.loadTracks(withMediaType: .video).first else { throw VideoError.noVideoTrack }
@@ -36,10 +36,15 @@ public struct VideoAnalyzer: Sendable {
         guard reader.startReading() else { throw VideoError.readerFailed(reader.error?.localizedDescription ?? "startReading") }
 
         let frames = FrameSource(reader: reader, output: output, processor: processor)
-        return try await withTaskCancellationHandler {
-            try await run(frames: frames, duration: duration, progress: progress)
-        } onCancel: {
+        // Отмена — только проверкой `Task.isCancelled` между кадрами в цикле чтения: `cancelReading()` из обработчика
+        // отмены попал бы на другую очередь во время `copyNextSampleBuffer()` — гонка в AVFoundation (как у экспорта,
+        // см. CLAUDE.md «AquaVideo»). Чтение останавливается здесь, когда цикл уже вышел.
+        do {
+            let timeline = try await run(frames: frames, duration: duration, progress: progress)
+            return timeline
+        } catch {
             reader.cancelReading()
+            throw error
         }
     }
 

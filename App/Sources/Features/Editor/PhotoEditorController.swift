@@ -6,7 +6,7 @@ import UIKit
 /// Связка модели редактора с загрузкой файла, Magic Wand и рендером превью.
 @MainActor
 @Observable
-final class PhotoEditorController {
+final class PhotoEditorController: EditorController {
     let model: EditorModel
     private(set) var renderer: PhotoRenderer?
     /// Счётчик готовых кадров рендера — по нему SwiftUI обновляет `MTKView`.
@@ -32,6 +32,15 @@ final class PhotoEditorController {
     func stop() {
         task?.cancel()
     }
+
+    // MARK: EditorController
+
+    var loadingProgress: Double? { nil }
+    var analysisProgress: Double? { nil }
+    func editChanged() { render() }
+    /// Сравнение и удержание рисует сам `PhotoCanvas` по `model`.
+    func compareChanged() {}
+    func sceneDidDeactivate() {}
 
     private func load(fitPixels: CGSize) async {
         let started = Date()

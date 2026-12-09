@@ -1,5 +1,6 @@
 import Observation
 import Photos
+import PhotosUI
 import UIKit
 
 /// Состояние доступа к медиатеке с точки зрения экранов S03 / S06.

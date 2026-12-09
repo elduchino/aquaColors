@@ -9,6 +9,7 @@ import UIKit
 /// Нужно для симулятора iOS 27: там `AVPlayer` не запускает ни одну композицию с собственным
 /// компоновщиком (в том числе CI-обработчик) — элемент падает с ошибкой −12784, а на macOS тот же код работает.
 /// На устройстве превью идёт через композицию (`VideoCompositionFactory`).
+/// Рендер — общим `VideoCompositionFactory.context` (новый контекст заново компилирует ядра).
 @MainActor
 final class DirectPreview {
     let layer = CALayer()
@@ -21,8 +22,10 @@ final class DirectPreview {
     private var lastFrame: Frame?
     private var isRendering = false
     private var needsRedraw = false
+    /// Показанные кадры декодера и время рендера каждого с прошлого `takeFrameStats()` (авто-1080p).
+    private var renderedFrames = 0
+    private var renderSeconds: [Double] = []
     private let renderQueue = DispatchQueue(label: "DirectPreview.render", qos: .userInteractive)
-    private nonisolated static let context = CIContext(options: [.cacheIntermediates: false])
 
     /// Декодированный кадр и его время (буфер только читается).
     private struct Frame: @unchecked Sendable {
@@ -69,23 +72,49 @@ final class DirectPreview {
         guard needsRedraw, !isRendering, let frame = lastFrame else { return }
         needsRedraw = false
         isRendering = true
-        let processor = processor
-        renderQueue.async { [weak self] in
-            let source = CIImage(cvPixelBuffer: frame.buffer)
-            let image = processor.process(source, time: frame.time)
-            let rendered = Rendered(image: Self.context.createCGImage(
-                image, from: image.extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!))
+        renderQueue.async(execute: Self.renderJob(frame: frame, processor: processor, preview: WeakPreview(self)))
+    }
+
+    /// Задача очереди рендера создаётся вне `@MainActor` (иначе замыкание наследует изоляцию главного потока).
+    private nonisolated static func renderJob(frame: Frame, processor: FrameProcessor, preview: WeakPreview) -> @Sendable () -> Void {
+        {
+            let started = ProcessInfo.processInfo.systemUptime
+            let rendered: Rendered = autoreleasepool {
+                let image = processor.process(CIImage(cvPixelBuffer: frame.buffer), time: frame.time)
+                return Rendered(image: VideoCompositionFactory.context.createCGImage(
+                    image, from: image.extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!))
+            }
+            let seconds = ProcessInfo.processInfo.systemUptime - started
             DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    guard let self else { return }
-                    CATransaction.begin()
-                    CATransaction.setDisableActions(true)
-                    self.layer.contents = rendered.image
-                    CATransaction.commit()
-                    self.isRendering = false
-                }
+                MainActor.assumeIsolated { preview.value?.show(rendered, seconds: seconds) }
             }
         }
+    }
+
+    private func show(_ rendered: Rendered, seconds: Double) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.contents = rendered.image
+        CATransaction.commit()
+        isRendering = false
+        renderedFrames += 1
+        renderSeconds.append(seconds)
+        if renderSeconds.count > 600 { renderSeconds.removeFirst() }
+        if needsRedraw { tick() }
+    }
+
+    /// Кадры, показанные с прошлого вызова, и время рендера каждого (весь путь: обработка + рендер в растр).
+    func takeFrameStats() -> VideoRenderState.FrameStats {
+        defer {
+            renderedFrames = 0
+            renderSeconds.removeAll(keepingCapacity: true)
+        }
+        return VideoRenderState.FrameStats(count: renderedFrames, buildSeconds: renderSeconds)
+    }
+
+    private final class WeakPreview: @unchecked Sendable {
+        weak var value: DirectPreview?
+        init(_ value: DirectPreview) { self.value = value }
     }
 
     /// `CADisplayLink` держит цель сильно — посредник со слабой ссылкой.
@@ -94,38 +123,5 @@ final class DirectPreview {
         weak var preview: DirectPreview?
         init(_ preview: DirectPreview) { self.preview = preview }
         @objc func tick() { preview?.tick() }
-    }
-}
-
-/// Слой `DirectPreview` в SwiftUI.
-struct DirectPreviewView: UIViewRepresentable {
-    let preview: DirectPreview
-
-    final class HostView: UIView {
-        var hosted: CALayer? {
-            didSet {
-                oldValue?.removeFromSuperlayer()
-                if let hosted { layer.addSublayer(hosted) }
-                setNeedsLayout()
-            }
-        }
-
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            hosted?.frame = bounds
-            CATransaction.commit()
-        }
-    }
-
-    func makeUIView(context: Context) -> HostView {
-        let view = HostView()
-        view.hosted = preview.layer
-        return view
-    }
-
-    func updateUIView(_ view: HostView, context: Context) {
-        if view.hosted !== preview.layer { view.hosted = preview.layer }
     }
 }
