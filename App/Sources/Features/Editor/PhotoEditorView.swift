@@ -38,6 +38,7 @@ struct PhotoEditorView: View {
             GeometryReader { proxy in
                 PhotoCanvas(renderer: controller.renderer, frameToken: controller.frameToken, compare: model.compare,
                             showsOriginal: model.showsOriginal,
+                            watermark: ProAccess.shared.watermark,
                             onHold: { model.isHolding = $0 },
                             onSplit: { model.setSplit($0) })
                     .onAppear {

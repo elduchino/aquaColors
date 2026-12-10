@@ -63,9 +63,6 @@ extension Color {
 enum StubFeature: String, Identifiable {
     case help
     case settings
-    case presets
-    case export
-    case batch
 
     var id: String { rawValue }
 
@@ -73,9 +70,6 @@ enum StubFeature: String, Identifiable {
         switch self {
         case .help: "stub.help"
         case .settings: "stub.settings"
-        case .presets: "stub.presets"
-        case .export: "stub.export"
-        case .batch: "stub.batch"
         }
     }
 }

@@ -42,6 +42,23 @@ final class PhotoEditorController: EditorController {
     func compareChanged() {}
     func sceneDidDeactivate() {}
 
+    var isExportReady: Bool { renderer != nil && model.edit != nil }
+
+    func exportPayload() -> ExportPayload? {
+        guard let renderer, let edit = model.edit else { return nil }
+        return .photo(renderer.photo, edit)
+    }
+
+    func splitThumbnail(maxSide: CGFloat) async -> UIImage? {
+        guard let frame = renderer?.currentFrame() else { return nil }
+        let watermark = ProAccess.shared.watermark
+        let original = frame.original
+        let result = watermark?.apply(to: frame.result) ?? frame.result
+        return await Task.detached(priority: .userInitiated) {
+            SplitThumbnail.make(original: original, result: result, maxSide: maxSide)
+        }.value
+    }
+
     private func load(fitPixels: CGSize) async {
         let started = Date()
         do {

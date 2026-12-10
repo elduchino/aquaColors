@@ -4,6 +4,7 @@ import AquaVideo
 import Foundation
 import Observation
 import os
+import UIKit
 
 /// Связка модели редактора с роликом S09: загрузка из «Фото» (iCloud — с процентами), плеер (оригинал
 /// виден сразу, ещё во время анализа), анализ → `VideoTimeline` с кэшем, превью через композицию
@@ -227,10 +228,40 @@ final class VideoEditorController: EditorController {
         if let edit = model.edit {
             state.timeline = timeline ?? .identity
             state.params = edit.params
+            // Знак Free — с первого результата (превью показывает, что будет на экспорте).
+            state.watermark = ProAccess.shared.watermark
         } else {
             state.params = Params()
+            state.watermark = nil
         }
         refreshFrame()
+    }
+
+    var isExportReady: Bool { asset != nil && timeline != nil && model.edit != nil }
+
+    func exportPayload() -> ExportPayload? {
+        guard let asset, timeline != nil, model.edit != nil else { return nil }
+        return .video(asset, state.exportCopy())
+    }
+
+    /// Статичный кадр (текущее время плеера) «до / после» с теми же правками и знаком.
+    func splitThumbnail(maxSide: CGFloat) async -> UIImage? {
+        guard let asset else { return nil }
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: maxSide, height: maxSide)
+        generator.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 10)
+        generator.requestedTimeToleranceAfter = CMTime(value: 1, timescale: 10)
+        let time = CMTime(seconds: transport.currentTime, preferredTimescale: 600)
+        guard let (cgImage, actual) = try? await generator.image(at: time) else { return nil }
+        var snapshot = state.snapshot()
+        snapshot.mode = .result
+        let seconds = actual.seconds
+        return await Task.detached(priority: .userInitiated) {
+            let source = CIImage(cgImage: cgImage)
+            let result = FrameRenderer().render(source, time: seconds, snapshot: snapshot)
+            return SplitThumbnail.make(original: source, result: result, maxSide: maxSide)
+        }.value
     }
 
     func compareChanged() {
@@ -424,5 +455,5 @@ final class AVPlayerControl: PlayerControl {
 /// Слабая ссылка, которую можно передать в `@Sendable`-замыкание.
 final class WeakRef<T: AnyObject>: @unchecked Sendable {
     weak var value: T?
-    init(_ value: T) { self.value = value }
+    init(_ value: T?) { self.value = value }
 }

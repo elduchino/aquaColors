@@ -3,14 +3,38 @@ import SwiftUI
 
 @main
 struct DiveColorCorrectorApp: App {
+    /// Сессии правок, свои пресеты и очередь пачки — одна база SwiftData.
+    private let container: ModelContainer
+    @State private var presets: PresetLibrary
+    @State private var batch: BatchCenter
+
     init() {
         LaunchMetrics.mark("app.init")
+        // Остатки прошлых экспортов (Share, прерванный рендер) — в фоне, не задерживая старт.
+        Task.detached(priority: .utility) { ExportFiles.purge() }
+        let container: ModelContainer
+        do {
+            container = try ModelContainer(for: EditSessionRecord.self, PresetRecord.self, BatchJobRecord.self)
+        } catch {
+            // База повреждена или схема несовместима: работаем без сохранения, чем не запускаемся.
+            container = try! ModelContainer(for: EditSessionRecord.self, PresetRecord.self, BatchJobRecord.self,
+                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        }
+        self.container = container
+        _presets = State(initialValue: PresetLibrary(store: SwiftDataPresetStore(context: container.mainContext), pro: .shared))
+        let batch = BatchCenter(store: SwiftDataBatchStore(context: container.mainContext),
+                                worker: PhotoKitBatchWorker(sessions: SwiftDataSessionStore(context: container.mainContext)))
+        batch.recoverAtLaunch()
+        _batch = State(initialValue: batch)
     }
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(presets)
+                .environment(batch)
+                .environment(ProAccess.shared)
         }
-        .modelContainer(for: EditSessionRecord.self)
+        .modelContainer(container)
     }
 }

@@ -27,6 +27,8 @@ public final class VideoRenderState: @unchecked Sendable {
         public var params: Params
         public var timeline: VideoTimeline
         public var mode: CompareMode
+        /// Водяной знак Free на результате (превью и экспорт); `nil` — без знака (Pro).
+        public var watermark: Watermark?
     }
 
     private let lock = OSAllocatedUnfairLock()
@@ -34,6 +36,7 @@ public final class VideoRenderState: @unchecked Sendable {
     private var _timeline: VideoTimeline
     private var _mode: CompareMode = .result
     private var _holdingOriginal = false
+    private var _watermark: Watermark?
     private var frameTimes: [Double] = []
     private var buildTimes: [Double] = []
     private var pendingCount = 0
@@ -63,6 +66,12 @@ public final class VideoRenderState: @unchecked Sendable {
         }
     }
 
+    /// Водяной знак на результате (Free). Меняется без пересоздания плеера, как и `params`.
+    public var watermark: Watermark? {
+        get { lock.withLock { _watermark } }
+        set { lock.withLock { _watermark = newValue } }
+    }
+
     /// Удержание пальцем на кадре: временно оригинал, режим не меняется.
     public var isHoldingOriginal: Bool {
         get { lock.withLock { _holdingOriginal } }
@@ -70,13 +79,17 @@ public final class VideoRenderState: @unchecked Sendable {
     }
 
     public func snapshot() -> Snapshot {
-        lock.withLock { Snapshot(params: _params, timeline: _timeline, mode: _holdingOriginal ? .original : _mode) }
+        lock.withLock {
+            Snapshot(params: _params, timeline: _timeline, mode: _holdingOriginal ? .original : _mode, watermark: _watermark)
+        }
     }
 
-    /// Копия для экспорта: те же параметры и таймлайн, режим «результат».
+    /// Копия для экспорта: те же параметры, таймлайн и знак, режим «результат».
     public func exportCopy() -> VideoRenderState {
         let s = snapshot()
-        return VideoRenderState(timeline: s.timeline, params: s.params, mode: .result)
+        let copy = VideoRenderState(timeline: s.timeline, params: s.params, mode: .result)
+        copy.watermark = s.watermark
+        return copy
     }
 
     // MARK: Замеры
@@ -154,14 +167,19 @@ public struct FrameRenderer: Sendable {
         case .original:
             return source
         case .result:
-            return corrected(source, time: time, snapshot: snapshot)
+            return marked(corrected(source, time: time, snapshot: snapshot), snapshot)
         case .split(let x):
             let extent = source.extent
             let lineX = extent.minX + (extent.width * CompareMode.clampedSplit(x)).rounded()
             let right = CGRect(x: lineX, y: extent.minY, width: extent.maxX - lineX, height: extent.height)
             // Один исходный кадр: слева он сам, справа — результат по тому же кадру.
-            return corrected(source, time: time, snapshot: snapshot).cropped(to: right).composited(over: source)
+            return marked(corrected(source, time: time, snapshot: snapshot), snapshot).cropped(to: right).composited(over: source)
         }
+    }
+
+    /// Водяной знак Free поверх результата (в экранной ориентации — в правом нижнем углу кадра).
+    private func marked(_ image: CIImage, _ snapshot: VideoRenderState.Snapshot) -> CIImage {
+        snapshot.watermark?.apply(to: image) ?? image
     }
 
     public func corrected(_ source: CIImage, time: Double, snapshot: VideoRenderState.Snapshot) -> CIImage {
@@ -195,9 +213,12 @@ public struct FrameProcessor: Sendable {
     public let renderer: FrameRenderer
     public let state: VideoRenderState
     private let scale: Double
+    /// Поворот экранного кадра экспорта (после уменьшения) обратно в естественную ориентацию.
+    private let exportOrientation: CGAffineTransform
 
     public static func make(
-        asset: AVAsset, state: VideoRenderState, purpose: VideoCompositionFactory.Purpose, renderer: FrameRenderer = FrameRenderer()
+        asset: AVAsset, state: VideoRenderState, purpose: VideoCompositionFactory.Purpose, renderer: FrameRenderer = FrameRenderer(),
+        exportMaxShortSide: Double? = nil
     ) async throws -> FrameProcessor {
         guard let track = try await asset.loadTracks(withMediaType: .video).first else {
             throw VideoError.noVideoTrack
@@ -205,12 +226,15 @@ public struct FrameProcessor: Sendable {
         let geometry = try await VideoCompositionFactory.Geometry.load(track)
         // Свой перевод HDR → SDR нужен iOS 18+ (`CIToneMapHeadroom`); на iOS 17 — перевод AVFoundation.
         let hdr = try await VideoCompositionFactory.isHDR(track) && VideoCompositionFactory.canToneMap
-        return FrameProcessor(purpose: purpose, geometry: geometry, isHDR: hdr, renderer: renderer, state: state)
+        return FrameProcessor(purpose: purpose, geometry: geometry, isHDR: hdr, renderer: renderer, state: state,
+                              exportMaxShortSide: exportMaxShortSide)
     }
 
+    /// `exportMaxShortSide` — только для `.export`: уменьшить кадр до этой короткой стороны (1080p, 720p).
+    /// Больше исходной не бывает: увеличение не делается.
     public init(
         purpose: VideoCompositionFactory.Purpose, geometry: VideoCompositionFactory.Geometry, isHDR: Bool,
-        renderer: FrameRenderer, state: VideoRenderState
+        renderer: FrameRenderer, state: VideoRenderState, exportMaxShortSide: Double? = nil
     ) {
         self.purpose = purpose
         self.geometry = geometry
@@ -224,12 +248,31 @@ public struct FrameProcessor: Sendable {
             if let maxShortSide { scale = min(1, maxShortSide / min(display.width, display.height)) }
             renderSize = CGSize(width: (display.width * scale).rounded(), height: (display.height * scale).rounded())
         case .export:
-            renderSize = geometry.naturalSize
+            scale = Self.exportScale(geometry: geometry, maxShortSide: exportMaxShortSide)
+            renderSize = Self.exportSize(geometry: geometry, maxShortSide: exportMaxShortSide)
         case .analysis(let maxLongSide):
             scale = min(1, maxLongSide / max(display.width, display.height))
             renderSize = CGSize(width: (display.width * scale).rounded(), height: (display.height * scale).rounded())
         }
         self.scale = scale
+        exportOrientation = VideoCompositionFactory.Geometry(
+            naturalSize: CGSize(width: (geometry.naturalSize.width * scale).rounded(), height: (geometry.naturalSize.height * scale).rounded()),
+            preferredTransform: geometry.preferredTransform).orientationTransform
+    }
+
+    /// Масштаб экспорта при ограничении короткой стороны (не больше 1).
+    public static func exportScale(geometry: VideoCompositionFactory.Geometry, maxShortSide: Double?) -> Double {
+        guard let maxShortSide, maxShortSide > 0 else { return 1 }
+        let display = geometry.displaySize
+        return min(1, maxShortSide / min(display.width, display.height))
+    }
+
+    /// Размер кадров экспорта (естественная ориентация трека). При уменьшении стороны чётные — требование кодеков.
+    public static func exportSize(geometry: VideoCompositionFactory.Geometry, maxShortSide: Double?) -> CGSize {
+        let scale = exportScale(geometry: geometry, maxShortSide: maxShortSide)
+        guard scale < 1 else { return geometry.naturalSize }
+        func even(_ v: CGFloat) -> CGFloat { max(2, ((v * scale).rounded() / 2).rounded(.down) * 2) }
+        return CGSize(width: even(geometry.naturalSize.width), height: even(geometry.naturalSize.height))
     }
 
     /// `source` — кадр декодера: в экранной ориентации (так его отдаёт композиция на текущих SDK)
@@ -260,7 +303,7 @@ public struct FrameProcessor: Sendable {
             var snapshot = state.snapshot()
             snapshot.mode = .result
             let corrected = renderer.render(image, time: time, snapshot: snapshot)
-            output = rotates ? corrected.transformed(by: orientation.inverted()) : corrected
+            output = rotates ? corrected.transformed(by: (scale < 1 ? exportOrientation : orientation).inverted()) : corrected
         }
         var final = output.cropped(to: CGRect(origin: .zero, size: renderSize))
         // Выход HDR-источника помечен HLG/PQ, но содержит SDR: без явного запаса 1.0 при записи

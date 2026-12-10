@@ -14,6 +14,8 @@ struct PhotoCanvas: UIViewRepresentable {
     let frameToken: UInt64
     let compare: CompareMode
     let showsOriginal: Bool
+    /// Водяной знак Free на результате — как будет на экспорте.
+    let watermark: Watermark?
     let onHold: (Bool) -> Void
     let onSplit: (Double) -> Void
 
@@ -24,7 +26,7 @@ struct PhotoCanvas: UIViewRepresentable {
     func updateUIView(_ view: PhotoCanvasUIView, context: Context) {
         view.onHold = onHold
         view.onSplit = onSplit
-        view.update(renderer: renderer, compare: compare, showsOriginal: showsOriginal)
+        view.update(renderer: renderer, compare: compare, showsOriginal: showsOriginal, watermark: watermark)
     }
 }
 
@@ -35,6 +37,7 @@ final class PhotoCanvasUIView: UIView, MTKViewDelegate {
     private var renderer: PhotoRenderer?
     private var compare: CompareMode = .result
     private var showsOriginal = false
+    private var watermark: Watermark?
     /// Зум относительно вписанного кадра (1 — вписан) и сдвиг центра кадра в точках.
     private(set) var zoom: CGFloat = 1
     private var pan: CGPoint = .zero
@@ -85,7 +88,8 @@ final class PhotoCanvasUIView: UIView, MTKViewDelegate {
         mtkView.setNeedsDisplay()
     }
 
-    func update(renderer: PhotoRenderer?, compare: CompareMode, showsOriginal: Bool) {
+    func update(renderer: PhotoRenderer?, compare: CompareMode, showsOriginal: Bool, watermark: Watermark?) {
+        self.watermark = watermark
         if self.renderer !== renderer {
             self.renderer = renderer
             zoom = 1
@@ -262,6 +266,10 @@ final class PhotoCanvasUIView: UIView, MTKViewDelegate {
            let detail = renderer.detailOriginal(ready: Self.redrawHandler(view: self)) {
             original = detail
             result = Pipeline().apply(frame.params, analysis: frame.analysis, to: detail)
+        }
+        // Знак — по размеру кадра (доля короткой стороны): на превью он такой же, как на экспорте.
+        if let watermark {
+            result = watermark.apply(to: result)
         }
 
         // Координаты Core Image — начало снизу слева.

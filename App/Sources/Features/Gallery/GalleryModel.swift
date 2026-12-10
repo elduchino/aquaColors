@@ -6,6 +6,8 @@ import UIKit
 enum MediaRoute: Hashable {
     case photo(String)
     case video(String)
+    /// Очередь пачки S12.
+    case batch(UUID)
 }
 
 /// Модель S06: выборка PhotoKit (по индексам, без копирования в массив), наблюдатель изменений,
@@ -181,6 +183,15 @@ final class GalleryModel {
 
     func longPress(_ asset: PHAsset) {
         selection.begin(with: asset.localIdentifier)
+    }
+
+    /// Выбранные файлы для пачки (в порядке отметок): фото и видео. Пропавшие из библиотеки не попадают.
+    func selectedBatchItems() -> [BatchJob.Item] {
+        let ids = selection.ids
+        let fetched = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+        var byID: [String: PHAsset] = [:]
+        fetched.enumerateObjects { asset, _, _ in byID[asset.localIdentifier] = asset }
+        return ids.compactMap { id in byID[id].map { BatchJob.Item(assetID: id, isVideo: $0.mediaType == .video) } }
     }
 
     /// «Edit Selected Photos» при одном выбранном файле.

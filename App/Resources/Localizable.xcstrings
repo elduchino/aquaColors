@@ -49,6 +49,498 @@
         }
       }
     },
+    "batch.cancel.confirm": {
+      "comment": "Batch cancel confirmation: destructive.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel Batch"
+          }
+        }
+      }
+    },
+    "batch.cancel.keep": {
+      "comment": "Batch cancel confirmation: keep going.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Going"
+          }
+        }
+      }
+    },
+    "batch.cancel.message": {
+      "comment": "Batch cancel confirmation text.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files not processed yet will be skipped. Saved files stay in Photos."
+          }
+        }
+      }
+    },
+    "batch.cancel.title": {
+      "comment": "Batch cancel confirmation title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel the batch?"
+          }
+        }
+      }
+    },
+    "batch.choice.auto": {
+      "comment": "Batch choice: Magic Wand per file (default).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto for each"
+          }
+        }
+      }
+    },
+    "batch.choice.auto.detail": {
+      "comment": "Batch choice footnote under Auto for each.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magic Wand analyzes every file on its own."
+          }
+        }
+      }
+    },
+    "batch.choice.presets": {
+      "comment": "Batch choice section header: presets.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply a preset"
+          }
+        }
+      }
+    },
+    "batch.choice.title %lld": {
+      "comment": "Batch choice sheet title with item count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Correct %lld item"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Correct %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "batch.counter %lld %lld": {
+      "comment": "Batch counter: current of total.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "batch.estimate.caption %lld": {
+      "comment": "S13 caption under total estimate for a batch.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "For %lld file"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "For %lld files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "batch.export": {
+      "comment": "Batch queue button: open S13 again.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export…"
+          }
+        }
+      }
+    },
+    "batch.gone": {
+      "comment": "Batch screen when the batch no longer exists.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This batch is finished"
+          }
+        }
+      }
+    },
+    "batch.phase.analyzing": {
+      "comment": "Batch phase 1 title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyzing"
+          }
+        }
+      }
+    },
+    "batch.phase.cancelled": {
+      "comment": "Batch cancelled.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled"
+          }
+        }
+      }
+    },
+    "batch.phase.exporting": {
+      "comment": "Batch phase 2 title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving"
+          }
+        }
+      }
+    },
+    "batch.phase.finished": {
+      "comment": "Batch finished.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished"
+          }
+        }
+      }
+    },
+    "batch.phase.ready": {
+      "comment": "Batch phase: analysis done, waiting for export settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to save"
+          }
+        }
+      }
+    },
+    "batch.reason.noAccess": {
+      "comment": "Batch summary: file skipped, no Photos access.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no access to Photos"
+          }
+        }
+      }
+    },
+    "batch.reason.noSpace": {
+      "comment": "Batch summary: file skipped, device full.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not enough space"
+          }
+        }
+      }
+    },
+    "batch.reason.other": {
+      "comment": "Batch summary: file skipped, other error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "could not be processed"
+          }
+        }
+      }
+    },
+    "batch.reason.source": {
+      "comment": "Batch summary: file skipped, original unavailable.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "original unavailable"
+          }
+        }
+      }
+    },
+    "batch.reason.unsupported": {
+      "comment": "Batch summary: file skipped, unsupported or damaged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unsupported or damaged file"
+          }
+        }
+      }
+    },
+    "batch.recover.discard": {
+      "comment": "Alert button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "batch.recover.message %lld %lld": {
+      "comment": "Alert text: done of total.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app was closed while correcting. %1$lld of %2$lld files are done. Continue with the rest?"
+          }
+        }
+      }
+    },
+    "batch.recover.resume": {
+      "comment": "Alert button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume"
+          }
+        }
+      }
+    },
+    "batch.recover.title": {
+      "comment": "Alert after the app was closed during a batch.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfinished batch"
+          }
+        }
+      }
+    },
+    "batch.start": {
+      "comment": "Batch choice: start button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "batch.status.cancelled": {
+      "comment": "Batch item status.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled"
+          }
+        }
+      }
+    },
+    "batch.status.done": {
+      "comment": "Batch item status.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "batch.status.failed": {
+      "comment": "Batch item status prefix before reason.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped"
+          }
+        }
+      }
+    },
+    "batch.status.notProcessed": {
+      "comment": "Batch item status after the app was closed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not processed"
+          }
+        }
+      }
+    },
+    "batch.status.processing": {
+      "comment": "Batch item status.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processing"
+          }
+        }
+      }
+    },
+    "batch.status.waiting": {
+      "comment": "Batch item status.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        }
+      }
+    },
+    "batch.summary.cancelled %lld": {
+      "comment": "S14 batch summary: cancelled count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cancelled %lld"
+          }
+        }
+      }
+    },
+    "batch.summary.none": {
+      "comment": "S14 headline when nothing was saved.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was saved"
+          }
+        }
+      }
+    },
+    "batch.summary.saved %lld": {
+      "comment": "S14 batch summary: saved count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %lld"
+          }
+        }
+      }
+    },
+    "batch.summary.skipped %lld": {
+      "comment": "S14 batch summary: skipped count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "skipped %lld"
+          }
+        }
+      }
+    },
+    "batch.title": {
+      "comment": "Batch queue screen title (S12).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch"
+          }
+        }
+      }
+    },
+    "common.cancel": {
+      "comment": "Cancel button in sheets and dialogs (stage 5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
     "editor.analyzing": {
       "comment": "Overlay while the photo is analyzed.",
       "extractionState": "manual",
@@ -601,6 +1093,522 @@
         }
       }
     },
+    "export.destination": {
+      "comment": "S13 section header: where the result goes.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Photos"
+          }
+        }
+      }
+    },
+    "export.destination.mixed": {
+      "comment": "S13 destination option for a batch.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as New Items"
+          }
+        }
+      }
+    },
+    "export.destination.photo": {
+      "comment": "S13 destination option for a photo (Save New only, D15).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as New Photo"
+          }
+        }
+      }
+    },
+    "export.destination.video": {
+      "comment": "S13 destination option for a video.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save as New Video"
+          }
+        }
+      }
+    },
+    "export.done.done": {
+      "comment": "S14 button: close.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "export.done.editAnother": {
+      "comment": "S14 button: back to gallery.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit another"
+          }
+        }
+      }
+    },
+    "export.done.saved": {
+      "comment": "S14 headline.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to Photos"
+          }
+        }
+      }
+    },
+    "export.done.thumbnail": {
+      "comment": "Accessibility label of the S14 before/after thumbnail.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before and after"
+          }
+        }
+      }
+    },
+    "export.error.render": {
+      "comment": "Export error: rendering failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image could not be rendered."
+          }
+        }
+      }
+    },
+    "export.failure.editsKept": {
+      "comment": "Export error footnote.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your edits are kept."
+          }
+        }
+      }
+    },
+    "export.failure.noAccess.message": {
+      "comment": "Export error message.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow adding photos in Settings to save the result."
+          }
+        }
+      }
+    },
+    "export.failure.noAccess.title": {
+      "comment": "Export error title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No access to Photos"
+          }
+        }
+      }
+    },
+    "export.failure.noSpace.message": {
+      "comment": "Export error message.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free up space on your iPhone and try again."
+          }
+        }
+      }
+    },
+    "export.failure.noSpace.title": {
+      "comment": "Export error title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough space"
+          }
+        }
+      }
+    },
+    "export.failure.other.message %@": {
+      "comment": "Export error message with system detail.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something went wrong: %@"
+          }
+        }
+      }
+    },
+    "export.failure.other.title": {
+      "comment": "Export error title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save"
+          }
+        }
+      }
+    },
+    "export.failure.source.message": {
+      "comment": "Export error message.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original file could not be read. It may have been deleted or is still in iCloud."
+          }
+        }
+      }
+    },
+    "export.failure.source.title": {
+      "comment": "Export error title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original unavailable"
+          }
+        }
+      }
+    },
+    "export.failure.unsupported.message": {
+      "comment": "Export error message.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is damaged or its format is not supported."
+          }
+        }
+      }
+    },
+    "export.failure.unsupported.title": {
+      "comment": "Export error title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported file"
+          }
+        }
+      }
+    },
+    "export.format": {
+      "comment": "S13 photo format picker label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format"
+          }
+        }
+      }
+    },
+    "export.hdr": {
+      "comment": "S13 note for HDR video sources.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR video is saved as SDR (Rec. 709)."
+          }
+        }
+      }
+    },
+    "export.metadata": {
+      "comment": "S13 note about metadata.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date, location and camera data are kept."
+          }
+        }
+      }
+    },
+    "export.photo": {
+      "comment": "S13 section header: photo settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
+    "export.progress.batch": {
+      "comment": "Full-screen progress title for batch export.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporting"
+          }
+        }
+      }
+    },
+    "export.progress.video": {
+      "comment": "Full-screen progress title for video export.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporting video"
+          }
+        }
+      }
+    },
+    "export.quality": {
+      "comment": "S13 photo quality label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quality"
+          }
+        }
+      }
+    },
+    "export.quality.footer": {
+      "comment": "S13 footer under quality.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quality can be changed in Settings in a later build."
+          }
+        }
+      }
+    },
+    "export.resolution": {
+      "comment": "S13 video resolution picker label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolution"
+          }
+        }
+      }
+    },
+    "export.resolution.1080": {
+      "comment": "S13 resolution option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1080p"
+          }
+        }
+      }
+    },
+    "export.resolution.720": {
+      "comment": "S13 resolution option.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "720p"
+          }
+        }
+      }
+    },
+    "export.resolution.original": {
+      "comment": "S13 resolution option: same as source.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
+    "export.retry": {
+      "comment": "Export error: retry.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        }
+      }
+    },
+    "export.save": {
+      "comment": "S13 primary button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "export.share": {
+      "comment": "S13 secondary button: share without saving.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share…"
+          }
+        }
+      }
+    },
+    "export.share.short": {
+      "comment": "S14 share button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        }
+      }
+    },
+    "export.size": {
+      "comment": "S13 estimated file size label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated size"
+          }
+        }
+      }
+    },
+    "export.title": {
+      "comment": "S13 sheet title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        }
+      }
+    },
+    "export.video": {
+      "comment": "S13 section header: video settings.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
+    "export.watermark": {
+      "comment": "S13 section header: watermark (Free).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark"
+          }
+        }
+      }
+    },
+    "export.watermark.footer": {
+      "comment": "S13 footer: Free exports carry a watermark.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free exports carry a small watermark in the corner."
+          }
+        }
+      }
+    },
+    "export.watermark.preview": {
+      "comment": "Accessibility label of the watermark preview.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark preview"
+          }
+        }
+      }
+    },
+    "export.watermark.remove": {
+      "comment": "Link to paywall to remove the watermark.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the watermark with Pro"
+          }
+        }
+      }
+    },
     "gallery.cancel": {
       "comment": "Leave multiple selection.",
       "extractionState": "manual",
@@ -865,26 +1873,326 @@
         }
       }
     },
-    "stub.batch": {
-      "comment": "Stub sheet title (S12).",
+    "paywall.reason.batchSize": {
+      "comment": "Paywall reason: Free batch over 5 files (D2).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Batch correction"
+            "value": "Free corrects up to 5 photos at a time."
           }
         }
       }
     },
-    "stub.export": {
-      "comment": "Stub sheet title.",
+    "paywall.reason.batchVideo": {
+      "comment": "Paywall reason: videos in a Free batch (D2).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export"
+            "value": "Batch correction of videos is a Pro feature."
+          }
+        }
+      }
+    },
+    "paywall.reason.presetLimit": {
+      "comment": "Paywall reason: Free has 3 custom presets.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free keeps up to 3 custom presets."
+          }
+        }
+      }
+    },
+    "paywall.reason.videoExport": {
+      "comment": "Paywall reason: Free tries to export a video.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video export is a Pro feature."
+          }
+        }
+      }
+    },
+    "paywall.reason.watermark": {
+      "comment": "Paywall reason: remove the Free watermark.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove the watermark with Pro."
+          }
+        }
+      }
+    },
+    "paywall.stub": {
+      "comment": "Paywall stub text until stage 6.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro is coming in a later build."
+          }
+        }
+      }
+    },
+    "paywall.title": {
+      "comment": "Paywall stub title (S17 until stage 6).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Pro"
+          }
+        }
+      }
+    },
+    "preset.add": {
+      "comment": "S11: create a custom preset from current values.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Preset"
+          }
+        }
+      }
+    },
+    "preset.add.footer": {
+      "comment": "Add Preset footer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The preset keeps the values of all 11 tools and works on top of each file’s own analysis."
+          }
+        }
+      }
+    },
+    "preset.copySuffix": {
+      "comment": "Appended to the name of a duplicated preset.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "copy"
+          }
+        }
+      }
+    },
+    "preset.deepBlue": {
+      "comment": "Starter preset: 10–30 m, strong blue cast.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Blue"
+          }
+        }
+      }
+    },
+    "preset.delete": {
+      "comment": "Preset context menu and delete confirmation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "preset.delete.message %@": {
+      "comment": "Delete preset confirmation; argument is the preset name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” will be deleted. This can’t be undone."
+          }
+        }
+      }
+    },
+    "preset.delete.title": {
+      "comment": "Delete preset confirmation title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete preset?"
+          }
+        }
+      }
+    },
+    "preset.duplicate": {
+      "comment": "Preset context menu.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate"
+          }
+        }
+      }
+    },
+    "preset.greenWater": {
+      "comment": "Starter preset: green or murky water.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Green Water"
+          }
+        }
+      }
+    },
+    "preset.name": {
+      "comment": "Add Preset: name field header.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "preset.name.placeholder": {
+      "comment": "Preset name field placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preset name"
+          }
+        }
+      }
+    },
+    "preset.name.rule": {
+      "comment": "Preset name rule.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1–40 characters."
+          }
+        }
+      }
+    },
+    "preset.original": {
+      "comment": "S11: no preset, Magic Wand values of this file.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original (Default)"
+          }
+        }
+      }
+    },
+    "preset.rename": {
+      "comment": "Preset context menu.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
+          }
+        }
+      }
+    },
+    "preset.rename.save": {
+      "comment": "Rename preset alert button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "preset.rename.title": {
+      "comment": "Rename preset alert title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename Preset"
+          }
+        }
+      }
+    },
+    "preset.save": {
+      "comment": "Add Preset: save button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "preset.shallowTropical": {
+      "comment": "Starter preset: 0–10 m, clear blue water.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shallow Tropical"
+          }
+        }
+      }
+    },
+    "preset.thumbnail": {
+      "comment": "VoiceOver: Add Preset thumbnail.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current frame, before and after"
+          }
+        }
+      }
+    },
+    "preset.title": {
+      "comment": "S11 sheet title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select filter preset"
           }
         }
       }
@@ -921,18 +2229,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
-          }
-        }
-      }
-    },
-    "stub.presets": {
-      "comment": "Stub sheet title.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presets"
           }
         }
       }

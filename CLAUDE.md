@@ -31,7 +31,7 @@ xcodegen generate
 swift test --package-path Packages/AquaEngine
 ```
 
-Тесты движка и приложения на симуляторе (схема включает `DiveColorCorrectorTests` — Swift Testing, модели галереи, редактора, панели видео, авто-1080p, кэша анализа — и `DiveColorCorrectorUITests` — 4 сценария XCUITest + замер памяти по флагу; UI-тестам нужны доступ к фото, хотя бы одно фото и одно видео в медиатеке (`tools/sim-videos.swift`): `xcrun simctl privacy booted grant photos com.alfapine.divecolorcorrector`):
+Тесты движка и приложения на симуляторе (схема включает `DiveColorCorrectorTests` — Swift Testing, модели галереи, редактора, панели видео, авто-1080p, кэша анализа , пресетов, экспорта и пачки — и `DiveColorCorrectorUITests` — 4 сценария XCUITest этапов 3–4 + замер памяти по флагу и 3 сценария этапа 5 (`Stage5UITests`: экспорт фото, пачка из 3 фото, пресеты); UI-тестам нужны доступ к фото, хотя бы 3 фото и одно видео в медиатеке (`tools/sim-videos.swift`): `xcrun simctl privacy booted grant photos com.alfapine.divecolorcorrector`):
 
 ```bash
 xcodebuild -project DiveColorCorrector.xcodeproj -scheme DiveColorCorrector -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build/DerivedData test
@@ -49,7 +49,9 @@ xcodebuild -project DiveColorCorrector.xcodeproj -scheme DiveColorCorrector -des
 
 Замеры: запуск с `SIMCTL_CHILD_AQUA_TIMING=1 xcrun simctl launch …` печатает отметки `[timing]`; холодный старт, Magic Wand, анализ видео, решение авто-1080p и память (`footprint` при открытии и закрытии редактора видео) пишутся и в журнал: `xcrun simctl spawn booted log show --last 10m --info --predicate 'subsystem == "com.alfapine.divecolorcorrector"'`, ползунок → кадр — уровень debug (`log stream --level debug`). Память при открытии и закрытии 10 роликов: `TEST_RUNNER_AQUA_MEMORY_TEST=1 xcodebuild … test -only-testing:DiveColorCorrectorUITests/SmokeUITests/testVideoOpenCloseMemory`, затем строки `footprint` из журнала.
 
-Корень — `RootView`: S03, пока доступ `notDetermined`, иначе галерея S06 в `NavigationStack`; фото открывает редактор S08, видео — редактор S09. Отладочный экран видео этапа 2 удалён (экспорт в UI — этап 5).
+Корень — `RootView`: S03, пока доступ `notDetermined`, иначе галерея S06 в `NavigationStack`; фото открывает редактор S08, видео — редактор S09; «Correct N items» — пачка S12.
+
+Pro для отладки (только Debug-сборка): `xcrun simctl launch booted com.alfapine.divecolorcorrector -AQUA_PRO 1` (или `SIMCTL_CHILD_AQUA_PRO=1`), по умолчанию Free. Журнал пачки и экспорта — категории `batch` и `export` (footprint после каждого файла, время экспорта фото и видео).
 
 Реальное устройство — iPhone 12 владельца (кабель, Developer Mode), Team ID `255X9YSB52`, bundle `com.alfapine.divecolorcorrector`.
 
@@ -61,16 +63,19 @@ App/Info.plist           пишется вручную
 App/Sources/             SwiftUI-приложение: RootView, Shared/ (AppInfo, AppHeader и заглушки, LaunchMetrics — старт и память),
                          Features/Permissions (S03, PhotoAccess), Features/Gallery (S06),
                          Features/Editor (общий каркас S08/S09 + S10, EditorModel, сессии, редактор фото),
-                         Features/VideoEditor (S09: контроллер, панель видео, холст, DirectPreview, кэш анализа, авто-1080p)
+                         Features/VideoEditor (S09: контроллер, панель видео, холст, DirectPreview, кэш анализа, авто-1080p),
+                         Features/Presets (S11), Features/Export (S13/S14, ошибки, сохранение), Features/Batch (S12),
+                         Shared/ProAccess (Free / Pro), Shared/SplitThumbnail
 App/Tests/Unit, App/Tests/UI  тесты приложения (Swift Testing, XCUITest)
 App/Resources/           Localizable.xcstrings, PrivacyInfo.xcprivacy
 Packages/AquaEngine/     движок без UI и его тесты (+ AquaEngineTestSupport: синтетика, ΔE2000; AquaVideo: видео)
 tools/engine-bench/      macOS-утилита «папка кадров → index.html до/после»
 tools/video-bench/       macOS-утилита «папка роликов → index.html + экспортированные MP4»
 tools/sim-library.swift  синтетические JPEG для медиатеки симулятора
+tools/app_icon/concepts.swift  иконка (вариант C2: рыба на split «до / после» в видоискателе); `swiftc -O tools/app_icon/concepts.swift -o build/icongen && build/icongen --final build/icons/final`, затем скопировать PNG в App/Resources/Assets.xcassets/AppIcon.appiconset (светлая, тёмная, тонированная)
 tools/sim-videos.swift   синтетические ролики 1080p со звуком для медиатеки симулятора
 samples/                 кадры и ролики владельца (в .gitignore)
-docs/                    план, ТЗ, название, брифы этапов 1–4
+docs/                    план, ТЗ, название, брифы этапов 1–5
 ```
 
 ## Приложение (этапы 3–4)
@@ -78,13 +83,22 @@ docs/                    план, ТЗ, название, брифы этапо
 - **Галерея** (`GalleryModel`): `PHFetchResult` по индексу (новые сверху), `PHCachingImageManager` с окном ±60 ячеек, обновление через `PHPhotoLibraryChangeObserver` (обработчик `nonisolated`, на главный поток — `Task { @MainActor }`). Выбор до 30 (`GallerySelection`), плотность 3 → 4 → 2 в `UserDefaults` (`gallery.gridColumns`). `PHPhotoLibraryPreventAutomaticLimitedAccessAlert` в `Info.plist`.
 - **Редактор**: `EditorModel` — чистая логика (D9–D12, сессии, сравнение), тестируется без UI; `PhotoEditorController` — загрузка (`PhotoLoader`: JPEG/HEIC, RAW-only через `CIRAWFilter`, пара RAW+JPEG → JPEG), Magic Wand на полном кадре, рендер; `PhotoRenderer` — превью-растр RGBAh под экран (детальная копия до 4096 px при увеличении), кадры на фоновой очереди, промежуточные запросы ползунка отбрасываются; `PhotoCanvas` — `MTKView` (рисует по запросу) с общим `VideoCompositionFactory.context`, Display P3, split в пикселях drawable.
 - **Сессии** — SwiftData `EditSessionRecord` по `PHAsset.localIdentifier`: `EditState` в JSON (`Params`, `autoParams`, `Analysis`, Magic Wand вкл/выкл). Кадры и имена файлов не хранятся. Автосохранение при уходе в фон.
-- Трактовки ТЗ D9–D13 (сброс двойным тапом, Magic Wand вкл/выкл, Revert, Save/Discard, пачка-заглушка) — `docs/plan.md`, раздел 5.
+- Трактовки ТЗ D9–D16 (сброс двойным тапом, Magic Wand вкл/выкл, Revert, Save/Discard, пачка, Save New, пресеты) — `docs/plan.md`, раздел 5.
 - **Общий каркас S08 / S09** — `EditorScaffold` (`Features/Editor/EditorScaffold.swift`): шапка, кадр с наложениями (загрузка / анализ с процентами и Cancel / ошибка / метка «Original»), панель источника, лента, ползунок с Presets, значением и split, режим «Оригинал» с Revert, подтверждения D10–D12 и Continue / Start over, автосохранение и пауза при уходе в фон. Отличаются контроллер (протокол `EditorController`: `editChanged`, `compareChanged`, `continueSession`, `startOver`, `stop`, `sceneDidDeactivate`, проценты загрузки и анализа), холст и панель. Фото: `PhotoEditorController` + `PhotoCanvas`, панели нет; видео: `VideoEditorController` + `VideoCanvas` + `VideoPanel`. `EditorModel` один на оба.
 - **Редактор видео S09** (`Features/VideoEditor`): `VideoAssetLoader` (PhotoKit, iCloud с процентами, отмена задачи отменяет запрос) → плеер с оригиналом сразу (анализ идёт с процентами поверх кадра, лента скрыта до конца) → `VideoAnalyzer` → Magic Wand применяется сам, плеер не пересоздаётся. Magic Wand видео = `VideoTimeline`; в `EditState` видео — `Params` ролика, `autoParams` = `timeline.params`, `analysis` не используется, `timelineKey` — ссылка на кэш. Ползунки → `VideoRenderState.params` поверх таймлайна, на паузе — повторный точный seek (композиция) или перерисовка последнего кадра (`DirectPreview`). Сравнение: `model.compare` / `isHolding` → `state.mode` / `isHoldingOriginal`.
 - **Панель видео** — `VideoTransport` (без AVFoundation, протокол `PlayerControl`, тестируется с заглушкой): Play / Pause, время слева, справа длительность или остаток (тап), перемотка с паузой и возвратом прежнего состояния, конец ролика → начало и пауза, VoiceOver: «0:05 of 0:13», adjustable ±5 с. Mute — в углу кадра, на сессию редактора; `AVAudioSession` `.playback`.
 - **Кэш анализа** — `TimelineCache`: `Application Support/Timelines/<sha256(localIdentifier)>.json` (`VideoTimeline: Codable` + дата изменения ассета, другая дата — промах), не в резервной копии; предел 50 роликов / 200 МБ, вытесняются давно не использованные (время изменения файла, отсюда `NSPrivacyAccessedAPICategoryFileTimestamp` в `PrivacyInfo`). Повторное открытие (и после Discard) — без анализа; Continue без кэша — анализ, правки сессии сохраняются; Start over — анализ заново.
 - **Превью видео**: устройство — композиция в `AVPlayer`, симулятор — `DirectPreview` (`AQUA_PREVIEW=composition|output`), рендер общим `VideoCompositionFactory.context`. **Авто-1080p** (`PreviewQualityMonitor`, только у роликов с короткой стороной > 1080): старт в полном размере; первые 2 с воспроизведения после анализа (без 0.5 с прогрева): пропущено > 10 % кадров или p90 времени кадра > длительности кадра → `.preview(maxShortSide: 1080)` до конца сессии и метка «1080p preview». Счёт кадров — `VideoRenderState.takeFrameStats()` (композиция) или `DirectPreview.takeFrameStats()`. Зум видео — трансформация слоя (без детальной копии).
-- Ещё не сделано: «?», шестерёнка, экспорт (фото и видео — этап 5), Presets, пачка — заглушка `StubSheet` «Coming in a later build».
+- Ещё не сделано: «?», шестерёнка — заглушка `StubSheet` «Coming in a later build»; paywall — заглушка `PaywallStubSheet` (этап 6).
+
+## Приложение (этап 5)
+
+- **`ProAccess`** (`Shared/ProAccess.swift`) — единственная точка Free / Pro (D2): знак на экспорте, экспорт видео, лимит 3 своих пресетов, видео в пачке. До этапа 6 — заглушка `PaywallStubSheet` с причиной; Debug-переключатель `-AQUA_PRO 1`.
+- **Пресеты S11** (`Features/Presets`: `PresetLibrary`, SwiftData `PresetRecord`): Original + 3 стартовых (`StarterPresets`, значения и обоснование — `docs/plan.md` 4.6) + свои (имя 1–40, Rename / Duplicate / Delete; у стартовых только Duplicate). Пресет хранит только `Params` и применяется поверх анализа файла; применение — правка (D12), сброс D9 — к значениям пресета, выбранный пресет хранится в сессии (D16).
+- **Экспорт S13/S14** (`Features/Export`): `ExportCoordinator` — общий для фото и видео. `PhotoExporter` — полный кадр тем же `Pipeline`, общий `CIContext`, Display P3; JPEG / HEIF / PNG и качество. Метаданные исходника (EXIF, GPS, TIFF, IPTC) копируются, ориентация → 1, словари производителя (`MakerApple` и т. п.) выбрасываются, `Software` = `AppInfo.displayName`. Знак Free — `AquaEngine.Watermark` (и на превью S13, и в файле). Оценка размера фото — кодирование копии 2048 px с пересчётом на полный размер. Видео — `VideoExporter.maxShortSide` (Original / 1080p / 720p, выше исходного нельзя, битрейт пропорционально пикселям), полноэкранный прогресс с отменой. Сохранение — `MediaSaver`: только новая копия (D15) через `PHAssetCreationRequest`, дата и геометка исходника. Share — рендер в `tmp/Export/`, папка чистится после листа и при запуске. Ошибки (`ExportFailure`: нет места, нет доступа, исходник недоступен, прочее) — экран с причиной, Retry и Open Settings; правки не теряются. Проверка места — `volumeAvailableCapacityForImportantUsage` (`NSPrivacyAccessedAPICategoryDiskSpace`, E174.1).
+- **Пачка S12** (D14, `Features/Batch`): `BatchCenter` (`@Observable`, одна очередь на приложение) + `BatchJob` в SwiftData (`BatchJobRecord`). Фаза 1 — анализ каждого файла (Magic Wand или пресет поверх анализа) в сессию файла, без рендера; фаза 2 после S13 — рендер и сохранение. Статусы: Waiting, Processing, Done, Failed (причина), Cancelled, Not processed. Cancel отменяет не начатые, готовые остаются; битый файл пропускается и попадает в сводку S14. Работа над файлом — протокол `BatchWorker` (`PhotoKitBatchWorker`; в тестах подделка, хранилище `InMemoryBatchStore`).
+- **Фон пачки:** Core Image рендерит на GPU, а GPU в фоне недоступен (`BGContinuedProcessingTask` с GPU требует отдельного entitlement). Поэтому при уходе в фон текущий файл прерывается и возвращается в очередь, `beginBackgroundTask` — только на запись статусов; при возвращении очередь продолжается сама. После принудительного закрытия незавершённые файлы — «not processed», в галерее алерт Resume / Discard.
+- SwiftUI: состояние, которое лист читает после асинхронной загрузки (миниатюра S14), держать в наблюдаемой модели, а не в `@State` экрана — лист не видел обновление `@State` из задачи.
 
 ## AquaEngine
 

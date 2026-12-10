@@ -30,6 +30,10 @@ struct EditState: Codable, Equatable, Sendable {
     /// Видео: ссылка на кэш анализа (`VideoTimeline` в `TimelineCache`) — сам таймлайн в сессии не хранится,
     /// `analysis` у видео не используется. У фото `nil`.
     var timelineKey: String?
+    /// Применённый пресет S11 (D16): идентификатор (отметка в списке) и его значения — база сброса D9.
+    /// `nil` — Original (Default): значения Magic Wand этого файла.
+    var presetID: String?
+    var presetParams: Params?
 
     /// Первое открытие: Magic Wand применён сам.
     init(magicWand result: MagicWandResult) {
@@ -44,8 +48,8 @@ struct EditState: Codable, Equatable, Sendable {
         isMagicWandOn = true
     }
 
-    /// База, от которой считаются ручные правки: значения Magic Wand или оригинал.
-    var baseline: Params { isMagicWandOn ? autoParams : Params() }
+    /// База, от которой считаются ручные правки: значения пресета (D16), Magic Wand или оригинал.
+    var baseline: Params { presetParams ?? (isMagicWandOn ? autoParams : Params()) }
 
     /// Инструменты, изменённые вручную относительно базы.
     var manuallyChangedTools: [Tool] { Tool.allCases.filter { params[$0] != baseline[$0] } }
@@ -53,7 +57,21 @@ struct EditState: Codable, Equatable, Sendable {
 
     /// «Правок» для подтверждения Revert (D11): Magic Wand (если включён) — одна правка,
     /// плюс каждый инструмент, изменённый вручную.
-    var changeCount: Int { (isMagicWandOn ? 1 : 0) + manuallyChangedTools.count }
+    var changeCount: Int { (isMagicWandOn ? 1 : 0) + (presetID != nil ? 1 : 0) + manuallyChangedTools.count }
+
+    /// D16: пресет поверх анализа файла — все 11 инструментов из пресета, Magic Wand включён (Color Correction
+    /// работает по `Analysis`/таймлайну). `nil` — Original (Default): значения Magic Wand.
+    mutating func apply(preset: Preset?) {
+        isMagicWandOn = true
+        presetID = preset?.id
+        presetParams = preset?.params
+        params = preset?.params ?? autoParams
+    }
+
+    mutating func clearPreset() {
+        presetID = nil
+        presetParams = nil
+    }
 }
 
 /// Сохранённая сессия правок файла (D12). Кадры и имена файлов не хранятся.
@@ -206,7 +224,7 @@ final class EditorModel {
         self.edit = edit
     }
 
-    /// D9: двойной тап по значению — к значению Magic Wand, если он включён, иначе к нейтральному.
+    /// D9: двойной тап по значению — к значению пресета (D16), Magic Wand, если он включён, иначе к нейтральному.
     func resetValue(_ tool: Tool) {
         guard let edit else { return }
         setValue(edit.baseline[tool], for: tool)
@@ -232,7 +250,8 @@ final class EditorModel {
             return
         }
         guard let edit else { return }
-        if edit.hasManualEdits {
+        if edit.hasManualEdits || edit.presetID != nil {
+            // Пресет (D16) — тоже правка: «Reset to auto?» возвращает значения Magic Wand.
             prompt = .resetToAuto
         } else {
             setMagicWand(on: !edit.isMagicWandOn)
@@ -249,7 +268,20 @@ final class EditorModel {
     private func setMagicWand(on: Bool) {
         guard var edit else { return }
         edit.isMagicWandOn = on
+        edit.clearPreset()
         edit.params = on ? edit.autoParams : Params()
+        self.edit = edit
+    }
+
+    // MARK: Пресеты (S11, D16)
+
+    /// Выбранный пресет (отметка в списке S11); `nil` — Original (Default).
+    var presetID: String? { edit?.presetID }
+
+    /// Тап по пресету в S11: применяется сразу. Это правка (D12 при выходе), сброс D9 — к значениям пресета.
+    func applyPreset(_ preset: Preset?) {
+        guard var edit else { return }
+        edit.apply(preset: preset)
         self.edit = edit
     }
 
@@ -289,6 +321,7 @@ final class EditorModel {
         prompt = nil
         guard var edit else { return }
         edit.isMagicWandOn = false
+        edit.clearPreset()
         edit.params = Params()
         self.edit = edit
     }
@@ -319,6 +352,11 @@ final class EditorModel {
         store.delete(assetID: assetID)
         prompt = nil
         isClosed = true
+    }
+
+    /// Экспорт сохранён в «Фото»: сессия файла записана, выход без вопроса D12.
+    func exportSaved() {
+        save()
     }
 
     /// Уход в фон или закрытие приложения: несохранённые правки сохраняются.

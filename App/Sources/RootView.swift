@@ -6,6 +6,7 @@ struct RootView: View {
     @State private var gallery = GalleryModel()
     @State private var path: [MediaRoute] = []
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(BatchCenter.self) private var batch
 
     var body: some View {
         Group {
@@ -18,6 +19,7 @@ struct RootView: View {
                             switch route {
                             case .photo(let id): PhotoEditorScreen(assetID: id)
                             case .video(let id): VideoEditorScreen(assetID: id)
+                            case .batch(let id): BatchScreen(jobID: id)
                             }
                         }
                 }
@@ -26,6 +28,7 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             // Доступ могли поменять в Настройках, пока приложение было в фоне.
             if phase == .active { access.refresh() }
+            batch.scenePhaseChanged(isBackground: phase == .background)
         }
     }
 }

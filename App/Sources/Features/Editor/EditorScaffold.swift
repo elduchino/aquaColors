@@ -27,6 +27,12 @@ protocol EditorController: AnyObject {
     func stop()
     /// Приложение уходит в фон (после автосохранения).
     func sceneDidDeactivate()
+    /// Миниатюра текущего кадра «до / после» (Add Preset, S14), со знаком Free на результате.
+    func splitThumbnail(maxSide: CGFloat) async -> UIImage?
+    /// Можно экспортировать: анализ и превью готовы.
+    var isExportReady: Bool { get }
+    /// Что экспортировать (S13).
+    func exportPayload() -> ExportPayload?
 }
 
 /// Общий каркас S08 / S09 + S10 (ТЗ, разд. 7): шапка, кадр, панель источника (у видео — плеер), лента
@@ -40,17 +46,35 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
     @ViewBuilder let panel: () -> Panel
 
     @State private var stub: StubFeature?
+    @State private var showsPresets = false
+    @State private var export: ExportCoordinator
     @State private var exposureInput: String?
+    @Environment(PresetLibrary.self) private var presets
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
     private var model: EditorModel { controller.model }
 
+    init(controller: Controller, media: EditorMedia, @ViewBuilder canvas: @escaping () -> Canvas,
+         @ViewBuilder panel: @escaping () -> Panel) {
+        self.controller = controller
+        self.media = media
+        self.canvas = canvas
+        self.panel = panel
+        let model = controller.model
+        _export = State(initialValue: ExportCoordinator(
+            media: media, assetID: model.assetID,
+            payload: { [weak controller] in controller?.exportPayload() },
+            thumbnail: { [weak controller] in await controller?.splitThumbnail(maxSide: 900) },
+            onSaved: { [weak model] in model?.exportSaved() },
+            onEditAnother: { [weak model] in model?.leaveTapped() }))
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             AppHeader(trailing: [
                 .init(systemImage: "square.and.arrow.down", label: "header.export", identifier: "header.export",
-                      isEnabled: model.phase == .ready) { stub = .export },
+                      isEnabled: model.phase == .ready && controller.isExportReady && !export.isBusy) { export.begin() },
                 .init(systemImage: "square.grid.3x3", label: "editor.backToGallery", identifier: "editor.back") {
                     model.leaveTapped()
                 },
@@ -72,6 +96,12 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
         .environment(\.colorScheme, .dark)
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $stub) { StubSheet(feature: $0) }
+        .modifier(ExportFlowModifier(coordinator: export))
+        .sheet(isPresented: $showsPresets) {
+            PresetSheet(library: presets, currentID: model.presetID, currentParams: model.params,
+                        thumbnail: { await controller.splitThumbnail(maxSide: 900) },
+                        onApply: { model.applyPreset($0) })
+        }
         .alert(promptTitle, isPresented: promptBinding, presenting: model.prompt) { prompt in
             promptButtons(prompt)
         } message: { prompt in
@@ -205,7 +235,7 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
         let tool = model.sliderTool
         return HStack(spacing: 8) {
             Button {
-                stub = .presets
+                showsPresets = true
             } label: {
                 Text("editor.presets").font(.subheadline.weight(.semibold))
                     .frame(minWidth: 44, minHeight: 44)

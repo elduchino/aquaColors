@@ -7,6 +7,10 @@ struct GalleryView: View {
     @Bindable var model: GalleryModel
     let open: (MediaRoute) -> Void
     @State private var stub: StubFeature?
+    @State private var batchItems: [BatchJob.Item]?
+    @State private var paywall: PaywallReason?
+    @Environment(BatchCenter.self) private var batch
+    @Environment(ProAccess.self) private var pro
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
@@ -29,6 +33,30 @@ struct GalleryView: View {
         }
         .background(Color(.systemBackground))
         .sheet(item: $stub) { StubSheet(feature: $0) }
+        .sheet(item: $paywall) { PaywallStubSheet(reason: $0) }
+        .sheet(isPresented: Binding(get: { batchItems != nil }, set: { if !$0 { batchItems = nil } })) {
+            BatchChoiceSheet(count: batchItems?.count ?? 0) { choice in
+                guard let items = batchItems else { return }
+                batchItems = nil
+                let id = batch.start(items: items, choice: choice)
+                withAnimation(.snappy) { model.selection.cancel() }
+                open(.batch(id))
+            } onCancel: {
+                batchItems = nil
+            }
+        }
+        .alert("batch.recover.title", isPresented: Binding(get: { batch.interrupted != nil }, set: { _ in })) {
+            Button("batch.recover.resume") {
+                if let id = batch.resumeInterrupted() { open(.batch(id)) }
+            }
+            .accessibilityIdentifier("batch.recover.resume")
+            Button("batch.recover.discard", role: .destructive) { batch.discardInterrupted() }
+                .accessibilityIdentifier("batch.recover.discard")
+        } message: {
+            if let job = batch.interrupted {
+                Text("batch.recover.message \(job.items.filter { $0.status == .done }.count) \(job.items.count)")
+            }
+        }
         .onAppear { if access.state.canRead, !model.isLoaded { model.load() } }
         .onChange(of: access.state) { _, state in if state.canRead { model.load() } }
         .toolbar(.hidden, for: .navigationBar)
@@ -140,9 +168,15 @@ struct GalleryView: View {
             .disabled(model.selection.bottomState == .editSelectedDisabled)
             .accessibilityIdentifier("gallery.editSelected")
         case .correct, .maximumReached:
-            // Пакет S12 — этап 5 (D13): кнопка и лимит работают по ТЗ, тап — заглушка.
+            // Пачка S12 (D14): лимиты Free — через ProAccess (D2), затем выбор Auto / пресет.
             Button {
-                stub = .batch
+                let items = model.selectedBatchItems()
+                let videos = items.filter(\.isVideo).count
+                if case .paywall(let reason) = pro.check(.batch(photos: items.count - videos, videos: videos)) {
+                    paywall = reason
+                } else if items.count >= 2 {
+                    batchItems = items
+                }
             } label: {
                 Text("gallery.correct \(model.selection.count)").frame(minWidth: 180, minHeight: 32)
             }

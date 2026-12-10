@@ -1,4 +1,5 @@
 import CoreImage
+import ImageIO
 import Photos
 import UniformTypeIdentifiers
 
@@ -32,6 +33,21 @@ enum PhotoRepresentation: Equatable, Sendable {
 struct LoadedPhoto: @unchecked Sendable {
     let image: CIImage
     let isRAW: Bool
+    /// Свойства исходного файла (`CGImageSourceCopyPropertiesAtIndex`): EXIF, GPS, TIFF, IPTC — для экспорта.
+    var properties: [String: Any] = [:]
+
+    init(image: CIImage, isRAW: Bool, properties: [String: Any] = [:]) {
+        self.image = image
+        self.isRAW = isRAW
+        self.properties = properties
+    }
+
+    /// Свойства файла по его данным (без декодирования пикселей).
+    static func properties(of data: Data) -> [String: Any] {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any] else { return [:] }
+        return properties
+    }
 
     var pixelSize: CGSize { image.extent.size }
 }
@@ -71,7 +87,8 @@ enum PhotoLoader {
             guard let image = CIImage(data: data, options: [.applyOrientationProperty: false]) else {
                 throw PhotoLoadError.undecodable
             }
-            return LoadedPhoto(image: normalized(image.oriented(orientation)), isRAW: false)
+            return LoadedPhoto(image: normalized(image.oriented(orientation)), isRAW: false,
+                               properties: LoadedPhoto.properties(of: data))
         }
     }
 
@@ -80,7 +97,7 @@ enum PhotoLoader {
         guard let filter = CIRAWFilter(imageData: data, identifierHint: uti), let image = filter.outputImage else {
             throw PhotoLoadError.undecodable
         }
-        return LoadedPhoto(image: normalized(image), isRAW: true)
+        return LoadedPhoto(image: normalized(image), isRAW: true, properties: LoadedPhoto.properties(of: data))
     }
 
     private static func normalized(_ image: CIImage) -> CIImage {

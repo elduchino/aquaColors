@@ -25,6 +25,9 @@ public struct VideoExporter: Sendable {
     public var renderer: FrameRenderer
     /// Битрейт относительно исходного (1 — как у исходника).
     public var bitrateFactor = 1.0
+    /// Разрешение: короткая сторона не больше (1080, 720); `nil` — как у исходника. Увеличения нет.
+    /// Битрейт уменьшается пропорционально числу пикселей.
+    public var maxShortSide: Double?
 
     public init(renderer: FrameRenderer = FrameRenderer()) {
         self.renderer = renderer
@@ -46,7 +49,9 @@ public struct VideoExporter: Sendable {
         let (formats, dataRate, frameRate, transform, naturalSize) = try await videoTrack.load(
             .formatDescriptions, .estimatedDataRate, .nominalFrameRate, .preferredTransform, .naturalSize)
         let processor = try await FrameProcessor.make(
-            asset: asset, state: state.exportCopy(), purpose: .export, renderer: renderer)
+            asset: asset, state: state.exportCopy(), purpose: .export, renderer: renderer, exportMaxShortSide: maxShortSide)
+        let outputSize = processor.renderSize
+        let pixelRatio = Double(outputSize.width * outputSize.height) / Double(max(naturalSize.width * naturalSize.height, 1))
 
         // Чтение: кадры декодера в естественной ориентации (HDR — 10 бит с пометкой HLG/PQ).
         let reader = try AVAssetReader(asset: asset)
@@ -65,7 +70,7 @@ public struct VideoExporter: Sendable {
         writer.metadata = try await Self.metadata(of: asset)
 
         let hevc = formats.first.map { CMFormatDescriptionGetMediaSubType($0) == kCMVideoCodecType_HEVC } ?? false
-        let bitrate = max(Double(dataRate) * bitrateFactor, 2_000_000)
+        let bitrate = Self.bitrate(source: Double(dataRate), factor: bitrateFactor, pixelRatio: pixelRatio)
         var compression: [String: Any] = [
             AVVideoAverageBitRateKey: bitrate,
             AVVideoExpectedSourceFrameRateKey: frameRate > 0 ? Double(frameRate) : 30,
@@ -74,8 +79,8 @@ public struct VideoExporter: Sendable {
         compression[AVVideoProfileLevelKey] = hevc ? (kVTProfileLevel_HEVC_Main_AutoLevel as String) : AVVideoProfileLevelH264HighAutoLevel
         let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: hevc ? AVVideoCodecType.hevc : AVVideoCodecType.h264,
-            AVVideoWidthKey: naturalSize.width,
-            AVVideoHeightKey: naturalSize.height,
+            AVVideoWidthKey: outputSize.width,
+            AVVideoHeightKey: outputSize.height,
             AVVideoCompressionPropertiesKey: compression,
             AVVideoColorPropertiesKey: [
                 AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2,
@@ -101,7 +106,7 @@ public struct VideoExporter: Sendable {
         }
 
         let frameWriter = FrameWriter(
-            input: videoInput, processor: processor, width: Int(naturalSize.width), height: Int(naturalSize.height))
+            input: videoInput, processor: processor, width: Int(outputSize.width), height: Int(outputSize.height))
         let job = ExportJob(reader: reader, writer: writer, temporary: temporary, frameWriter: frameWriter)
         let frames: Int
         do {
@@ -121,6 +126,19 @@ public struct VideoExporter: Sendable {
         }
         progress?(1)
         return Result(url: destination, frames: frames, seconds: ProcessInfo.processInfo.systemUptime - started)
+    }
+
+    /// Битрейт записи, бит/с: исходный × `factor` × доля пикселей (уменьшенное разрешение), не меньше 2 Мбит/с.
+    public static func bitrate(source: Double, factor: Double, pixelRatio: Double) -> Double {
+        max(source * factor * min(pixelRatio, 1), 2_000_000)
+    }
+
+    /// Оценка размера файла экспорта, байт: битрейт видео × длительность + звук как у исходника.
+    public static func estimatedBytes(
+        sourceVideoBitrate: Double, audioBitrate: Double, duration: Double, factor: Double = 1, pixelRatio: Double
+    ) -> Int64 {
+        let video = bitrate(source: sourceVideoBitrate, factor: factor, pixelRatio: pixelRatio)
+        return Int64(((video + audioBitrate) * duration / 8).rounded())
     }
 
     /// Метаданные исходника, которые переносятся: дата съёмки, геометка, производитель, модель, ПО.
