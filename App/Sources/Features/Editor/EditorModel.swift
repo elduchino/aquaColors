@@ -129,6 +129,21 @@ final class EditorModel {
     private(set) var compare: CompareMode = .result
     private(set) var splitPosition = 0.5
     var isHolding = false
+
+    /// Фирменное «проявление» (только вид, не правка): доля ширины кадра, где сейчас линия split; `nil` — нет.
+    /// Ставится в 1 (кадр — оригинал) вместе с результатом Magic Wand на первом открытии, затем экран ведёт
+    /// линию справа налево. Continue и Revert его не запускают.
+    var reveal: Double?
+    /// Запускать «проявление» на первом открытии (экран выключает при Reduce Motion и в UI-тестах).
+    var revealsOnReady = false
+    /// Счётчик запусков «проявления» — экран следит за ним.
+    private(set) var revealRequest = 0
+
+    /// Что рисовать холсту: во время «проявления» — split на его месте.
+    var displayCompare: CompareMode {
+        if let reveal, !showsOriginal, compare == .result { return .split(reveal) }
+        return compare
+    }
     var prompt: Prompt?
     /// Редактор закрыт (кнопка сетки): экран уходит назад к галерее.
     private(set) var isClosed = false
@@ -197,6 +212,10 @@ final class EditorModel {
         edit = state
         savedEdit = state
         selected = .magicWand
+        if revealsOnReady {
+            reveal = 1
+            revealRequest += 1
+        }
         phase = .ready
     }
 

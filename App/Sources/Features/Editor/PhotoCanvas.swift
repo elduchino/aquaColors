@@ -233,6 +233,9 @@ final class PhotoCanvasUIView: UIView, MTKViewDelegate {
         let visible = visibleRect
         splitHandle.isHidden = false
         splitHandle.frame = CGRect(x: visible.minX + visible.width * x - 22, y: visible.minY, width: 44, height: visible.height)
+        splitHandle.leadingSpace = visible.width * x
+        splitHandle.trailingSpace = visible.width * (1 - x)
+        splitHandle.setNeedsLayout()
         splitHandle.accessibilityValue = "\(Int((x * 100).rounded())) %"
     }
 
@@ -329,27 +332,31 @@ private final class WeakBox<T: AnyObject>: @unchecked Sendable {
     init(_ value: T) { self.value = value }
 }
 
-/// Линия split с ручкой (зона касания 44 pt). VoiceOver: регулируемый элемент, ±5 %.
+/// Линия split с фирменной ручкой «◀ ▶» в нижней трети кадра (не закрывает объект в центре) и метками
+/// «Original» / «Result» у верхнего края. Зона касания — 44 pt по всей высоте. VoiceOver: регулируемый элемент, ±5 %.
 final class SplitHandleView: UIView {
     var onDrag: ((CGPoint) -> Void)?
     var onAdjust: ((Double) -> Void)?
+    /// Место слева и справа от линии до краёв видимого кадра — метка прячется, если не помещается.
+    var leadingSpace: CGFloat = .greatestFiniteMagnitude
+    var trailingSpace: CGFloat = .greatestFiniteMagnitude
 
     private let line = UIView()
-    private let knob = UIImageView(image: UIImage(systemName: "arrow.left.and.right.circle.fill"))
+    private let knob = UIImageView(image: SplitKnob.image())
+    private let originalTag = FrameTagView(text: String(localized: "editor.split.original"), dot: UIColor(hex: 0x5F9C8E))
+    private let resultTag = FrameTagView(text: String(localized: "editor.split.result"), dot: UIColor(hex: 0xF05A19))
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        clipsToBounds = false
         line.backgroundColor = .white
         line.layer.shadowColor = UIColor.black.cgColor
-        line.layer.shadowOpacity = 0.5
+        line.layer.shadowOpacity = 0.35
         line.layer.shadowRadius = 2
         line.layer.shadowOffset = .zero
-        knob.tintColor = .white
-        knob.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 30)
-        knob.backgroundColor = .black.withAlphaComponent(0.35)
-        knob.layer.cornerRadius = 17
-        knob.clipsToBounds = true
         addSubview(line)
+        addSubview(originalTag)
+        addSubview(resultTag)
         addSubview(knob)
         let drag = UIPanGestureRecognizer(target: self, action: #selector(handleDrag(_:)))
         addGestureRecognizer(drag)
@@ -365,7 +372,20 @@ final class SplitHandleView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         line.frame = CGRect(x: bounds.midX - 1, y: 0, width: 2, height: bounds.height)
-        knob.frame = CGRect(x: bounds.midX - 17, y: bounds.midY - 17, width: 34, height: 34)
+        let size = knob.image?.size ?? CGSize(width: 56, height: 56)
+        let knobY = min(max(bounds.height * 0.72, size.height / 2), bounds.height - size.height / 2)
+        knob.frame = CGRect(x: bounds.midX - size.width / 2, y: knobY - size.height / 2, width: size.width, height: size.height)
+        let gap: CGFloat = 8, top: CGFloat = 12
+        let left = originalTag.intrinsicContentSize, right = resultTag.intrinsicContentSize
+        originalTag.frame = CGRect(x: bounds.midX - gap - left.width, y: top, width: left.width, height: left.height)
+        resultTag.frame = CGRect(x: bounds.midX + gap, y: top, width: right.width, height: right.height)
+        originalTag.isHidden = leadingSpace < left.width + gap * 2 || bounds.height < 160
+        resultTag.isHidden = trailingSpace < right.width + gap * 2 || bounds.height < 160
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        // Метки за пределами 44 pt касание не перехватывают.
+        bounds.contains(point)
     }
 
     @objc private func handleDrag(_ gesture: UIPanGestureRecognizer) {
@@ -374,4 +394,41 @@ final class SplitHandleView: UIView {
 
     override func accessibilityIncrement() { onAdjust?(0.05) }
     override func accessibilityDecrement() { onAdjust?(-0.05) }
+}
+
+/// Метка на кадре для UIKit-холстов — как `FrameTag`: радиус 6, полупрозрачный чёрный, точка цвета «до / после».
+final class FrameTagView: UIView {
+    private let label = UILabel()
+    private let dot = UIView()
+
+    init(text: String, dot color: UIColor) {
+        super.init(frame: .zero)
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        backgroundColor = UIColor.black.withAlphaComponent(0.6)
+        layer.cornerRadius = 6
+        label.text = text
+        label.textColor = .white
+        label.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12, weight: .medium),
+                                                                        maximumPointSize: 17)
+        dot.backgroundColor = color
+        dot.layer.cornerRadius = 4
+        addSubview(dot)
+        addSubview(label)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override var intrinsicContentSize: CGSize {
+        let text = label.intrinsicContentSize
+        return CGSize(width: 8 + 8 + 6 + text.width + 8, height: max(26, text.height + 10))
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        dot.frame = CGRect(x: 8, y: bounds.midY - 4, width: 8, height: 8)
+        let text = label.intrinsicContentSize
+        label.frame = CGRect(x: 22, y: bounds.midY - text.height / 2, width: text.width, height: text.height)
+    }
 }

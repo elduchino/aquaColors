@@ -16,18 +16,20 @@ struct AppHeader: View {
     var onHelp: () -> Void
     /// Шестерёнка — настройки S16.
     var onSettings: () -> Void
-
-    /// Иконки не растут с Dynamic Type сверх этого размера — шапка не ломается на крупном шрифте.
-    private static let iconSize: CGFloat = 20
+    /// Оболочка — полоса Deep (в обеих темах), редактор — Mask.
+    var background: Color = Palette.header
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ZStack {
+            // При размерах Accessibility название уступает место кнопкам (VoiceOver читает его всегда).
             Text(verbatim: AppInfo.displayName)
-                .font(.headline)
+                .font(Typography.appName)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(.white)
-                .padding(.horizontal, 100)
+                .padding(.horizontal, 96)
+                .opacity(typeSize.isAccessibilitySize ? 0 : 1)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: 0) {
                 icon(Item(systemImage: "questionmark.circle", label: "header.help", identifier: "header.help") { onHelp() })
@@ -36,9 +38,9 @@ struct AppHeader: View {
                 ForEach(trailing.indices, id: \.self) { icon(trailing[$0]) }
             }
         }
-        .frame(height: 44)
-        .padding(.horizontal, 4)
-        .background(Color.headerBackground)
+        .frame(height: Size.touch)
+        .padding(.horizontal, Spacing.xxs)
+        .background(background.ignoresSafeArea(edges: .top))
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .environment(\.colorScheme, .dark)
     }
@@ -46,8 +48,8 @@ struct AppHeader: View {
     private func icon(_ item: Item) -> some View {
         Button(action: item.action) {
             Image(systemName: item.systemImage)
-                .font(.system(size: Self.iconSize, weight: .regular))
-                .frame(width: 44, height: 44)
+                .font(.system(size: Size.icon, weight: .regular))
+                .frame(width: Size.touch, height: Size.touch)
                 .contentShape(Rectangle())
         }
         .foregroundStyle(item.isEnabled ? Color.white : Color.white.opacity(0.35))
@@ -55,9 +57,4 @@ struct AppHeader: View {
         .accessibilityLabel(Text(item.label))
         .accessibilityIdentifier(item.identifier)
     }
-}
-
-extension Color {
-    /// Тёмная полоса шапки (ТЗ, разд. 6).
-    static let headerBackground = Color(red: 0.07, green: 0.08, blue: 0.10)
 }

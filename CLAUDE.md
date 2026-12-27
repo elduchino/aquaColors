@@ -66,7 +66,7 @@ Pro для отладки (только Debug-сборка): `xcrun simctl launc
 ```
 project.yml              описание Xcode-проекта (XcodeGen)
 App/Info.plist           пишется вручную
-App/Sources/             SwiftUI-приложение: RootView, Shared/ (AppInfo, AppHeader и заглушки, LaunchMetrics — старт и память),
+App/Sources/             SwiftUI-приложение: RootView, DesignSystem/ (токены и компоненты, этап 6.5), Shared/ (AppInfo, AppHeader и заглушки, LaunchMetrics — старт и память),
                          Features/Permissions (S03, PhotoAccess), Features/Gallery (S06),
                          Features/Editor (общий каркас S08/S09 + S10, EditorModel, сессии, редактор фото),
                          Features/VideoEditor (S09: контроллер, панель видео, холст, DirectPreview, кэш анализа, авто-1080p),
@@ -77,7 +77,7 @@ App/Sources/             SwiftUI-приложение: RootView, Shared/ (AppInf
 App/StoreKit/Products.storekit  локальная конфигурация StoreKit (Run в схеме, SKTestSession в юнит-тестах)
 App/Resources/Examples/  пример фото и видео (кадры владельца)
 App/Tests/Unit, App/Tests/UI  тесты приложения (Swift Testing, XCUITest)
-App/Resources/           Localizable.xcstrings, PrivacyInfo.xcprivacy
+App/Resources/           Localizable.xcstrings, PrivacyInfo.xcprivacy, Fonts/ (Barlow, OFL.txt)
 Packages/AquaEngine/     движок без UI и его тесты (+ AquaEngineTestSupport: синтетика, ΔE2000; AquaVideo: видео)
 tools/engine-bench/      macOS-утилита «папка кадров → index.html до/после»
 tools/video-bench/       macOS-утилита «папка роликов → index.html + экспортированные MP4»
@@ -85,7 +85,7 @@ tools/sim-library.swift  синтетические JPEG для медиатек
 tools/app_icon/concepts.swift  иконка (вариант C2: рыба на split «до / после» в видоискателе); `swiftc -O tools/app_icon/concepts.swift -o build/icongen && build/icongen --final build/icons/final`, затем скопировать PNG в App/Resources/Assets.xcassets/AppIcon.appiconset (светлая, тёмная, тонированная)
 tools/sim-videos.swift   синтетические ролики 1080p со звуком для медиатеки симулятора
 samples/                 кадры и ролики владельца (в .gitignore)
-docs/                    план, ТЗ, название, брифы этапов 1–5
+docs/                    план, ТЗ, название, брифы этапов 1–6.5, docs/design/plan.md — дизайн-план
 ```
 
 ## Приложение (этапы 3–4)
@@ -124,6 +124,19 @@ docs/                    план, ТЗ, название, брифы этапо
 - **Помощь S18** (`HelpView`): 5 вопросов-аккордеонов, Contact Support (`MFMailComposeViewController` или `mailto:`; версия, модель, iOS — без фото), Show onboarding again. Адрес `AppInfo.supportEmail` — `support@alfapine.com` (подтверждён владельцем).
 - **Edit Existing (D19)**: только фото из медиатеки, после подтверждения; `PHContentEditingInput` → JPEG → `PHContentEditingOutput` + `PHAdjustmentData` (`EditAdjustment`: формат приложения, `Params` в JSON) — обратимо в «Фото» → Revert. Видео, пачка и примеры — всегда новая копия. Замыкания PhotoKit — `nonisolated`.
 - **Лимиты видео** (`VideoLimits`): > 10 мин или > 4K — сообщение при открытии (`VideoLimitError`) и пропуск с причиной в пачке (`ExportFailure.videoLimit`). HDR — пометка в S13 «HDR video will be converted to SDR (Rec.709)».
+
+## Дизайн-система (этап 6.5)
+
+План, палитра, контраст и решения владельца — `docs/design/plan.md`. **Экраны берут цвета, шрифты, отступы и стили кнопок только из `App/Sources/DesignSystem/`**, без своих чисел и цветов.
+
+- `Palette` — базовая палитра (Deep `#0B2433`, Murk `#5F9C8E` «до», Clownfish `#F05A19` «после» и действие, Sunlit — предупреждение, Slate, Mask) и роли: оболочка следует теме (`background`, `surface`, `raised`, `ink`, `ink2`, `warning`; светлая / тёмная через `UIColor` с провайдером), `Palette.Editor` — всегда тёмный нейтральный редактор (чёрный под кадром, графит). Спектр глубины — только дорожка Color Correction, кольцо Magic Wand, прогресс анализа. Оранжевым текстом не пишем (3.4 : 1 на белом): только заливка с подписью Deep и знаки выбора. Системный акцент (`AccentColor`) — Deep / белый, не синий.
+- `Typography` — SF Pro для слов; Barlow SemiBold (заголовки, название, цена) и Barlow Semi Condensed (значения ползунка, таймкоды, размеры; табличные цифры) — `Font.custom(_:size:relativeTo:)`, файлы и `OFL.txt` в `App/Resources/Fonts/`, `UIAppFonts` в `Info.plist`.
+- `Spacing`, `Radius` (по иерархии: кадр 0, метка 6, миниатюра 12, группа 20, кнопки — капсула), `Line`, `Size` (касание 44, кнопка 54, кружок инструмента 48), `Motion`.
+- Компоненты: `.primary` / `.secondary` / `.text` стили кнопок, `ToolGlyph` (12 своих глифов инструментов, `Canvas` цветом `foregroundStyle`), `ValueSlider` (вид ползунка редактора; касания, VoiceOver и UI-тесты — прозрачный `UISlider` поверх, `ClearSlider` в `EditorScaffold`, идентификатор `editor.slider`: XCUITest не двигает `accessibilityRepresentation`), `SplitKnob` (ручка «◀ ▶», есть `UIImage` для UIKit-холстов), `SplitPicture` (картинка «до / после» с движением линии — S02, S04 / S17), `FrameTag` / `FrameTagView` (метки на кадре), `SelectionMark`, `CheckMark`, `ProgressBar`, `EmptyStateView`, `OverlayIconLabel`, `.shellList()` / `.shellRow()` / `GroupHeader` / `.shellSheet()` для списков и листов оболочки, `BarBackground` (материал; Reduce Transparency — сплошной цвет).
+- **Фирменное движение** — «проявление» split: на первом открытии файла (результат Magic Wand, `EditorModel.magicWandFinished`) кадр — оригинал, линия за 0.9 с идёт справа налево (`EditorModel.reveal`, `displayCompare`; ведёт `EditorScaffold.runReveal`). Не при Continue и Revert; касание сравнения или удержание прерывает; Reduce Motion — без движения. Видео — тот же путь через `VideoRenderState.mode` (линия 10–90 %, как ограничивает движок). Debug: `-AQUA_NO_REVEAL 1` выключает (все UI-тесты запускаются с ним).
+- Миниатюры пресетов S11 — `EditorController.presetPreviews` (текущий кадр, 144 px, тот же `Pipeline` / `FrameRenderer`, в фоне).
+- Знак Free: `Watermark.fontFraction` 0.036 (было 0.045).
+- Скриншоты «до / после»: `DesignShotsUITests` (пропускается без `TEST_RUNNER_AQUA_SHOTS_DIR`), обёртка `build/design/shoot.sh <before|after> <light|dark> [accessibility3] [тест]`, результаты — `build/design/shots/`.
 
 ## AquaEngine
 

@@ -42,21 +42,26 @@ struct ExportOptionsView: View {
                                        identifier: "export.destination")
                     } else {
                         HStack {
-                            Label(content.destination, systemImage: "plus.square.on.square")
+                            Label {
+                                Text(content.destination).foregroundStyle(Palette.ink)
+                            } icon: {
+                                Image(systemName: "plus.square.on.square").foregroundStyle(Palette.ink2)
+                            }
                             Spacer()
-                            Image(systemName: "checkmark").foregroundStyle(Color.accentColor).fontWeight(.semibold)
+                            CheckMark()
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isSelected)
                         .accessibilityIdentifier("export.destination")
                     }
                 } header: {
-                    Text("export.destination")
+                    GroupHeader("export.destination")
                 } footer: {
                     if content.offersEditExisting, destination.wrappedValue == .editExisting {
                         Text("export.editExisting.footer")
                     }
                 }
+                .shellRow()
                 if content.hasPhotos {
                     Section {
                         if !editsOriginal {
@@ -70,15 +75,16 @@ struct ExportOptionsView: View {
                         }
                         if settings.format.isLossy || editsOriginal {
                             LabeledContent("export.quality") {
-                                Text(verbatim: "\(Int((settings.quality * 100).rounded())) %").monospacedDigit()
+                                Text(verbatim: "\(Int((settings.quality * 100).rounded())) %").font(Typography.data(17))
                             }
                             .accessibilityIdentifier("export.quality")
                         }
                     } header: {
-                        Text("export.photo")
+                        GroupHeader("export.photo")
                     } footer: {
                         if settings.format.isLossy { Text("export.quality.footer") }
                     }
+                    .shellRow()
                 }
                 if content.hasVideos {
                     Section {
@@ -97,15 +103,16 @@ struct ExportOptionsView: View {
                         .pickerStyle(.segmented)
                         .accessibilityIdentifier("export.videoQuality")
                     } header: {
-                        Text("export.video")
+                        GroupHeader("export.video")
                     } footer: {
                         if content.isHDR { Text("export.hdr") }
                     }
+                    .shellRow()
                 }
                 Section {
                     LabeledContent("export.size") {
                         if let estimate = content.estimate {
-                            Text(verbatim: estimate).monospacedDigit()
+                            Text(verbatim: estimate).font(Typography.data(17))
                         } else {
                             ProgressView()
                         }
@@ -114,6 +121,7 @@ struct ExportOptionsView: View {
                 } footer: {
                     if let caption = content.estimateCaption { Text(verbatim: caption) }
                 }
+                .shellRow()
                 if content.isFree {
                     Section {
                         if let preview = content.watermarkPreview {
@@ -124,19 +132,24 @@ struct ExportOptionsView: View {
                                 .accessibilityLabel(Text("export.watermark.preview"))
                         }
                         Button("export.watermark.remove", action: onRemoveWatermark)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Palette.ink)
                             .accessibilityIdentifier("export.removeWatermark")
                     } header: {
-                        Text("export.watermark")
+                        GroupHeader("export.watermark")
                     } footer: {
                         Text("export.watermark.footer")
                     }
+                    .shellRow()
                 }
                 Section {
                     Label("export.metadata", systemImage: "info.circle")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.ink2)
                 }
+                .shellRow()
             }
+            .shellList()
             .navigationTitle("export.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -147,30 +160,30 @@ struct ExportOptionsView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 8) {
+                VStack(spacing: Spacing.xs) {
                     Button(action: onSave) {
                         ZStack {
                             Text("export.save").opacity(content.isWorking ? 0 : 1)
-                            if content.isWorking { ProgressView().tint(.white) }
+                            if content.isWorking { ProgressView().tint(Palette.onAccent) }
                         }
-                        .frame(maxWidth: .infinity, minHeight: 34)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.primary)
                     .disabled(content.isWorking)
                     .accessibilityIdentifier("export.save")
                     Button(action: onShare) {
-                        Text("export.share").frame(maxWidth: .infinity, minHeight: 30)
+                        Text("export.share")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.secondary)
                     .disabled(content.isWorking)
                     .accessibilityIdentifier("export.share")
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(.bar)
+                .padding(.horizontal, Spacing.sheet)
+                .padding(.vertical, Spacing.xs)
+                .background(Palette.background)
             }
         }
         .interactiveDismissDisabled(content.isWorking)
+        .shellSheet()
     }
 
     private var editsOriginal: Bool { content.offersEditExisting && destination.wrappedValue == .editExisting }
@@ -180,10 +193,14 @@ struct ExportOptionsView: View {
             destination.wrappedValue = mode
         } label: {
             HStack {
-                Label(title, systemImage: systemImage).foregroundStyle(Color.primary)
+                Label {
+                    Text(title).foregroundStyle(Palette.ink)
+                } icon: {
+                    Image(systemName: systemImage).foregroundStyle(Palette.ink2)
+                }
                 Spacer()
                 if destination.wrappedValue == mode {
-                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor).fontWeight(.semibold)
+                    CheckMark()
                 }
             }
             .contentShape(Rectangle())
@@ -222,34 +239,37 @@ struct ExportProgressView: View {
     let onCancel: () -> Void
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
             Spacer()
-            Text(title).font(.title2.bold())
+            Text(title).font(Typography.title).foregroundStyle(Palette.ink2)
             Text(verbatim: "\(Int((min(max(progress, 0), 1) * 100).rounded(.down))) %")
-                .font(.system(size: 44, weight: .semibold).monospacedDigit())
+                .font(Typography.progress)
+                .foregroundStyle(Palette.ink)
                 .accessibilityIdentifier("export.progress.percent")
-            ProgressView(value: min(max(progress, 0), 1))
-                .frame(maxWidth: 280)
-            if let counter {
-                Text(verbatim: counter).font(.subheadline).foregroundStyle(.secondary)
+            ProgressBar(value: progress, height: 6)
+            HStack {
+                Text(verbatim: fileName)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .accessibilityIdentifier("export.progress.file")
+                Spacer(minLength: Spacing.s)
+                if let counter {
+                    Text(verbatim: counter).font(Typography.data())
+                }
             }
-            Text(verbatim: fileName)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .padding(.horizontal, 32)
-                .accessibilityIdentifier("export.progress.file")
+            .font(.footnote)
+            .foregroundStyle(Palette.ink2)
             Spacer()
             Button(role: .cancel, action: onCancel) {
-                Text("common.cancel").frame(maxWidth: 240, minHeight: 34)
+                Text("common.cancel")
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.secondary)
             .accessibilityIdentifier("export.progress.cancel")
-            .padding(.bottom, 24)
         }
+        .padding(.horizontal, Spacing.l)
+        .padding(.bottom, Spacing.m)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .background(Palette.background)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("export.progress")
     }
@@ -271,102 +291,107 @@ struct ExportDoneView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: Spacing.s) {
                 Group {
                     if let thumbnail {
                         Image(uiImage: thumbnail).resizable().scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.thumbnail))
                     } else {
-                        Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green)
+                        Image(systemName: "checkmark.circle.fill").font(.system(size: 56)).foregroundStyle(Palette.accent)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: 300)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
                 .accessibilityLabel(Text("export.done.thumbnail"))
                 .accessibilityIdentifier("export.done.thumbnail")
-                Label {
-                    Text(headline)
-                } icon: {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                }
-                .font(.title3.bold())
-                    .accessibilityIdentifier("export.done.title")
+                Text(headline)
+                    .font(Typography.display(28))
+                    .foregroundStyle(Palette.ink)
+                .padding(.top, Spacing.xs)
+                .accessibilityIdentifier("export.done.title")
                 if let summary {
                     Text(verbatim: summary)
-                        .font(.headline)
-                        .multilineTextAlignment(.center)
+                        .font(Typography.title)
+                        .foregroundStyle(Palette.ink)
                         .accessibilityIdentifier("export.done.summary")
                 }
                 ForEach(details, id: \.self) { line in
-                    Text(verbatim: line).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Text(verbatim: line).font(.footnote).foregroundStyle(Palette.ink2)
                 }
                 if isFree {
                     Button("export.watermark.remove", action: onRemoveWatermark)
-                        .font(.footnote)
+                        .buttonStyle(.text)
+                        .font(.subheadline)
                         .accessibilityIdentifier("export.done.removeWatermark")
                 }
-                VStack(spacing: 10) {
+                VStack(spacing: Spacing.xs) {
                     Button(action: onShare) {
-                        Label("export.share.short", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity, minHeight: 32)
+                        Label("export.share.short", systemImage: "square.and.arrow.up")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.secondary)
                     .disabled(!canShare)
                     .accessibilityIdentifier("export.done.share")
                     Button(action: onEditAnother) {
-                        Text("export.done.editAnother").frame(maxWidth: .infinity, minHeight: 32)
+                        Text("export.done.editAnother")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.secondary)
                     .accessibilityIdentifier("export.done.editAnother")
                     Button(action: onDone) {
-                        Text("export.done.done").frame(maxWidth: .infinity, minHeight: 32)
+                        Text("export.done.done")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.primary)
                     .accessibilityIdentifier("export.done.done")
                 }
-                .padding(.top, 6)
+                .padding(.top, Spacing.m)
             }
-            .padding(24)
+            .padding(Spacing.l)
         }
+        .background(Palette.background)
         .presentationDetents([.large])
+        .shellSheet()
         .interactiveDismissDisabled()
         .accessibilityIdentifier("export.done")
     }
 }
 
-/// Ошибка сохранения: причина человеческим языком, Retry, Open Settings, Cancel. Правки не теряются.
+/// Ошибка сохранения: что случилось (заголовок) и что делать (текст), Retry, Open Settings, Cancel. Правки не теряются.
 struct ExportFailureView: View {
     let failure: ExportFailure
     let onRetry: () -> Void
     let onCancel: () -> Void
 
     var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
-            Text(failure.title).font(.title3.bold()).multilineTextAlignment(.center)
-            Text(verbatim: failure.message).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text("export.failure.editsKept").font(.footnote).foregroundStyle(.secondary)
-            Button(action: onRetry) {
-                Text("export.retry").frame(maxWidth: .infinity, minHeight: 32)
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Label {
+                Text(failure.title).foregroundStyle(Palette.ink)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.warning)
             }
-            .buttonStyle(.borderedProminent)
+            .font(Typography.display(24))
+            Text(verbatim: failure.message).font(Typography.callout).foregroundStyle(Palette.ink)
+            Text("export.failure.editsKept").font(.footnote).foregroundStyle(Palette.ink2)
+            Spacer(minLength: Spacing.s)
+            Button(action: onRetry) {
+                Text("export.retry")
+            }
+            .buttonStyle(.primary)
             .accessibilityIdentifier("export.retry")
             if failure.offersSettings {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 } label: {
-                    Text("gallery.openSettings").frame(maxWidth: .infinity, minHeight: 32)
+                    Text("gallery.openSettings")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.secondary)
                 .accessibilityIdentifier("export.openSettings")
             }
             Button("common.cancel", role: .cancel, action: onCancel)
-                .frame(minHeight: 44)
+                .buttonStyle(.text)
+                .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("export.failure.cancel")
         }
-        .padding(24)
-        .presentationDetents([.medium])
+        .padding(Spacing.l)
+        .presentationDetents([.medium, .large])
+        .shellSheet()
         .accessibilityIdentifier("export.failure")
     }
 }

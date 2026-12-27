@@ -13,23 +13,18 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Button("onboarding.skip", action: onFinish)
-                    .font(.body.weight(.semibold))
-                    .frame(minWidth: 44, minHeight: 44)
-                    .padding(.trailing, 16)
-                    .accessibilityIdentifier("onboarding.skip")
-            }
             TabView(selection: $page) {
                 slide(title: "onboarding.1.title", text: "onboarding.1.text") { photoArt }.tag(0)
                 slide(title: "onboarding.2.title", text: "onboarding.2.text") { videoArt }.tag(1)
                 slide(title: "onboarding.3.title", text: "onboarding.3.text") { presetsArt }.tag(2)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            .ignoresSafeArea(edges: .top)
             .accessibilityIdentifier("onboarding.pages")
             dots
-                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.m)
             Button {
                 if page < Self.pageCount - 1 {
                     withAnimation { page += 1 }
@@ -37,49 +32,60 @@ struct OnboardingView: View {
                     onFinish()
                 }
             } label: {
-                Text("onboarding.continue").font(.headline).frame(maxWidth: .infinity, minHeight: 36)
+                Text("onboarding.continue")
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .padding(.horizontal, 24)
-            .padding(.bottom, 20)
+            .buttonStyle(.primary)
+            .padding(.horizontal, Spacing.l)
+            .padding(.bottom, Spacing.m)
             .accessibilityIdentifier("onboarding.continue")
         }
-        .background(Color(.systemBackground))
+        .overlay(alignment: .topTrailing) {
+            // Skip — поверх картинки, белым с тенью: читается на воде.
+            Button("onboarding.skip", action: onFinish)
+                .buttonStyle(.text(.white))
+                .shadow(color: .black.opacity(0.5), radius: 3)
+                .padding(.trailing, Spacing.s)
+                .accessibilityIdentifier("onboarding.skip")
+        }
+        .background(Palette.background)
         .onAppear { art.prepare() }
     }
 
+    /// Точки: активная — капсула Clownfish (цвет не единственное отличие — форма тоже).
     private var dots: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             ForEach(0..<Self.pageCount, id: \.self) { index in
-                Circle()
-                    .fill(index == page ? Color.accentColor : Color.secondary.opacity(0.35))
-                    .frame(width: 8, height: 8)
+                Capsule()
+                    .fill(index == page ? Palette.accent : Palette.ink2.opacity(0.4))
+                    .frame(width: index == page ? 22 : 8, height: 8)
             }
         }
+        .animation(Motion.response, value: page)
         .accessibilityElement()
         .accessibilityLabel(Text("onboarding.page \(page + 1) \(Self.pageCount)"))
         .accessibilityIdentifier("onboarding.dots")
     }
 
+    /// Кадр во всю ширину от края до края, текст по левому краю.
     private func slide<Art: View>(title: LocalizedStringKey, text: LocalizedStringKey, @ViewBuilder art: () -> Art) -> some View {
-        VStack(spacing: 20) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
             art()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: 18))
-                .padding(.horizontal, 24)
+                .clipped()
+                .padding(.bottom, Spacing.m)
             Text(title)
-                .font(.title.bold())
-                .multilineTextAlignment(.center)
+                .font(Typography.display())
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.l)
                 .accessibilityAddTraits(.isHeader)
             Text(text)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+                .font(Typography.callout)
+                .lineSpacing(3)
+                .foregroundStyle(Palette.ink2)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.l)
         }
-        .padding(.bottom, 8)
     }
 
     private func picture(_ image: UIImage?) -> some View {
@@ -88,7 +94,7 @@ struct OnboardingView: View {
                 if let image {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
-                    Color.secondary.opacity(0.15).overlay(ProgressView())
+                    Palette.surface.overlay(ProgressView().tint(Palette.ink2))
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
@@ -97,44 +103,38 @@ struct OnboardingView: View {
         .accessibilityHidden(true)
     }
 
-    private var photoArt: some View { picture(art.photoSplit) }
+    /// Слайд 1: фирменное «проявление» — линия split один раз проходит справа налево.
+    private var photoArt: some View {
+        SplitPicture(original: art.photoOriginal, result: art.photoResult)
+    }
 
-    /// Кадр видео-примера split пополам и ручка ползунка по центру.
+    /// Кадр видео-примера split пополам, ручка split и полоса воспроизведения.
     private var videoArt: some View {
         picture(art.videoSplit)
             .overlay {
-                Circle()
-                    .fill(.white)
-                    .frame(width: 34, height: 34)
-                    .overlay(Image(systemName: "arrow.left.and.right").font(.system(size: 14, weight: .bold)).foregroundStyle(.black))
-                    .shadow(radius: 3)
+                SplitKnob()
             }
             .overlay(alignment: .bottom) {
-                HStack(spacing: 8) {
+                HStack(spacing: Spacing.xs) {
                     Image(systemName: "play.fill")
-                    Capsule().fill(.white.opacity(0.5)).frame(height: 4)
+                    Capsule().fill(.white.opacity(0.4)).frame(height: 4)
                         .overlay(alignment: .leading) { Capsule().fill(.white).frame(width: 70, height: 4) }
                 }
                 .foregroundStyle(.white)
-                .padding(10)
-                .background(.black.opacity(0.35))
+                .padding(Spacing.s)
+                .background(.black.opacity(0.4))
             }
     }
 
     /// Три стартовых пресета на одном кадре.
     private var presetsArt: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 2) {
             ForEach(Array(StarterPresets.all.enumerated()), id: \.offset) { index, preset in
                 ZStack(alignment: .bottomLeading) {
                     picture(index < art.presetThumbnails.count ? art.presetThumbnails[index] : nil)
-                    Text(verbatim: preset.name)
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(.black.opacity(0.55), in: Capsule())
-                        .foregroundStyle(.white)
-                        .padding(8)
+                    FrameTag(text: Text(verbatim: preset.name))
+                        .padding(Spacing.s)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 12))
             }
         }
     }

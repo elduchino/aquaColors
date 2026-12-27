@@ -1,52 +1,12 @@
 import AquaEngine
 import SwiftUI
 
-/// Внешний вид иконок ленты: цветной круг + символ SF Symbols + подпись (цвет — не единственное отличие).
+/// Подписи и идентификаторы ленты; глифы — `ToolGlyph` (DesignSystem).
 extension ToolSlot {
     var title: LocalizedStringKey {
         switch self {
         case .magicWand: "tool.magicWand"
         case .tool(let tool): tool.title
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .magicWand: "wand.and.stars"
-        case .tool(let tool):
-            switch tool {
-            case .colorCorrection: "camera.filters"
-            case .saturation: "drop.fill"
-            case .hue: "paintpalette.fill"
-            case .brightness: "sun.max.fill"
-            case .sharpness: "triangle.fill"
-            case .contrast: "circle.lefthalf.filled"
-            case .exposure: "plusminus.circle.fill"
-            case .highlights: "sun.haze.fill"
-            case .shadows: "moon.fill"
-            case .blackPoint: "circle.fill"
-            case .vignette: "camera.metering.center.weighted"
-            }
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .magicWand: Color(red: 0.55, green: 0.36, blue: 0.96)
-        case .tool(let tool):
-            switch tool {
-            case .colorCorrection: Color(red: 0.0, green: 0.62, blue: 0.72)
-            case .saturation: Color(red: 0.90, green: 0.30, blue: 0.40)
-            case .hue: Color(red: 0.95, green: 0.55, blue: 0.10)
-            case .brightness: Color(red: 0.85, green: 0.70, blue: 0.10)
-            case .sharpness: Color(red: 0.25, green: 0.55, blue: 0.90)
-            case .contrast: Color(red: 0.45, green: 0.45, blue: 0.50)
-            case .exposure: Color(red: 0.95, green: 0.45, blue: 0.20)
-            case .highlights: Color(red: 0.70, green: 0.60, blue: 0.30)
-            case .shadows: Color(red: 0.30, green: 0.35, blue: 0.60)
-            case .blackPoint: Color(red: 0.20, green: 0.20, blue: 0.22)
-            case .vignette: Color(red: 0.40, green: 0.30, blue: 0.55)
-            }
         }
     }
 
@@ -74,6 +34,9 @@ extension Tool {
         case .vignette: "tool.vignette"
         }
     }
+
+    /// Название строкой (для UIKit: подпись `UISlider` для VoiceOver).
+    var titleText: String { String(localized: String.LocalizationValue("tool.\(rawValue)")) }
 
     /// Ползунок симметричен относительно нуля — значение показывается со знаком.
     var isSigned: Bool { range.lowerBound < 0 }

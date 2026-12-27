@@ -10,6 +10,10 @@ struct PresetSheet: View {
     let currentID: String?
     /// Значения инструментов сейчас — их сохраняет Add Preset.
     let currentParams: Params
+    /// Значения Magic Wand файла — миниатюра Original (Default).
+    var autoParams = Params()
+    /// Миниатюры на текущем кадре (тем же `Pipeline`, маленькие копии, асинхронно).
+    var previews: ([Params]) async -> [UIImage?] = { $0.map { _ in nil } }
     let thumbnail: () async -> UIImage?
     let onApply: (Preset?) -> Void
 
@@ -19,30 +23,45 @@ struct PresetSheet: View {
     @State private var renameText = ""
     @State private var deleting: Preset?
     @State private var paywall: PaywallRequest?
+    /// Миниатюры по идентификатору пресета; Original (Default) — ключ "".
+    @State private var images: [String: UIImage] = [:]
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             List {
                 Section {
-                    row(title: Text("preset.original"), id: nil, identifier: "preset.original") {
+                    row(title: Text("preset.original"), id: nil, image: images[""], identifier: "preset.original") {
                         apply(nil)
                     }
+                    .id("")
                     ForEach(library.all) { preset in
-                        row(title: Text(verbatim: preset.name), id: preset.id, identifier: "preset.\(preset.id)") {
+                        row(title: Text(verbatim: preset.name), id: preset.id, image: images[preset.id], identifier: "preset.\(preset.id)") {
                             apply(preset)
                         }
+                        .id(preset.id)
                         .contextMenu { menu(for: preset) }
                     }
                 }
-                Section {
-                    Button {
-                        addTapped()
-                    } label: {
-                        Label("preset.add", systemImage: "plus.circle")
-                    }
-                    .accessibilityIdentifier("preset.add")
-                }
+                .shellRow()
             }
+            // Текущий пресет (и только что добавленный) — в видимой части листа.
+            .onAppear { reader.scrollTo(currentID ?? "", anchor: .center) }
+            }
+            .shellList()
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    addTapped()
+                } label: {
+                    Label("preset.add", systemImage: "plus")
+                }
+                .buttonStyle(.secondary)
+                .padding(.horizontal, Spacing.sheet)
+                .padding(.vertical, Spacing.xs)
+                .background(Palette.background)
+                .accessibilityIdentifier("preset.add")
+            }
+            .task(id: library.all.map(\.id)) { await loadPreviews() }
             .navigationTitle("preset.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -61,6 +80,7 @@ struct PresetSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .shellSheet()
         .alert("preset.rename.title", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("preset.name.placeholder", text: $renameText)
                 .accessibilityIdentifier("preset.rename.field")
@@ -87,20 +107,45 @@ struct PresetSheet: View {
         .paywallSheet($paywall)
     }
 
-    private func row(title: Text, id: String?, identifier: String, action: @escaping () -> Void) -> some View {
+    private func row(title: Text, id: String?, image: UIImage?, identifier: String, action: @escaping () -> Void) -> some View {
         let isCurrent = id == currentID
         return Button(action: action) {
-            HStack {
-                title.foregroundStyle(Color.primary)
+            HStack(spacing: Spacing.s) {
+                ZStack {
+                    Palette.raised
+                    if let image { Image(uiImage: image).resizable().scaledToFill() }
+                }
+                .frame(width: 48, height: 48)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.thumbnail - 2))
+                .padding(3)
+                .overlay {
+                    if isCurrent {
+                        RoundedRectangle(cornerRadius: Radius.thumbnail + 1).strokeBorder(Palette.accent, lineWidth: Line.selection)
+                    }
+                }
+                .accessibilityHidden(true)
+                title.foregroundStyle(Palette.ink)
                 Spacer()
                 if isCurrent {
-                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor).fontWeight(.semibold)
+                    CheckMark()
                 }
             }
             .contentShape(Rectangle())
         }
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .accessibilityIdentifier(identifier)
+    }
+
+    /// Миниатюры всех пресетов одним проходом в фоне; лента и лист не ждут.
+    private func loadPreviews() async {
+        let presets = library.all
+        let keys = [""] + presets.map(\.id)
+        let params = [autoParams] + presets.map(\.params)
+        let rendered = await previews(params)
+        guard !Task.isCancelled else { return }
+        var result: [String: UIImage] = [:]
+        for (key, image) in zip(keys, rendered) { if let image { result[key] = image } }
+        images = result
     }
 
     @ViewBuilder
@@ -170,11 +215,12 @@ struct AddPresetView: View {
                     }
                     .accessibilityIdentifier("preset.name")
             } header: {
-                Text("preset.name")
+                GroupHeader("preset.name")
             } footer: {
                 Text(verbatim: "\(name.trimmingCharacters(in: .whitespacesAndNewlines).count)/\(PresetLibrary.nameLimit)")
                     .monospacedDigit()
             }
+            .shellRow()
             Section {
                 ZStack {
                     if let image {
@@ -190,7 +236,9 @@ struct AddPresetView: View {
             } footer: {
                 Text("preset.add.footer")
             }
+            .shellRow()
         }
+        .shellList()
         .navigationTitle("preset.add")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden()

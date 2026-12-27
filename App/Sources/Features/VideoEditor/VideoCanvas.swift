@@ -223,7 +223,8 @@ final class VideoCanvasUIView: UIView {
 
     private var splitFraction: Double? {
         guard !showsOriginal, case .split(let x) = compare else { return nil }
-        return x
+        // Как в `FrameRenderer`: линия 10–90 % (и во время «проявления»).
+        return CompareMode.clampedSplit(x)
     }
 
     private func layoutSplitHandle() {
@@ -237,6 +238,9 @@ final class VideoCanvasUIView: UIView {
         // При увеличении линия может уйти за край экрана — тогда ручки не видно.
         splitHandle.isHidden = lineX < bounds.minX || lineX > bounds.maxX
         splitHandle.frame = CGRect(x: lineX - 22, y: visible.minY, width: 44, height: visible.height)
+        splitHandle.leadingSpace = lineX - visible.minX
+        splitHandle.trailingSpace = visible.maxX - lineX
+        splitHandle.setNeedsLayout()
         splitHandle.accessibilityValue = "\(Int((x * 100).rounded())) %"
     }
 

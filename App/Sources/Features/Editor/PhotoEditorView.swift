@@ -41,7 +41,7 @@ struct PhotoEditorView: View {
     var body: some View {
         EditorScaffold(controller: controller, media: .photo) {
             GeometryReader { proxy in
-                PhotoCanvas(renderer: controller.renderer, frameToken: controller.frameToken, compare: model.compare,
+                PhotoCanvas(renderer: controller.renderer, frameToken: controller.frameToken, compare: model.displayCompare,
                             showsOriginal: model.showsOriginal,
                             watermark: ProAccess.shared.watermark,
                             onHold: { model.isHolding = $0 },

@@ -73,14 +73,16 @@ struct HelpContent: View {
                                                         set: { if $0 { expanded.insert(topic) } else { expanded.remove(topic) } })) {
                         Text(topic.body)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .lineSpacing(2)
+                            .foregroundStyle(Palette.ink2)
                             .padding(.vertical, 4)
                     } label: {
-                        Text(topic.title).font(.body.weight(.medium))
+                        Text(topic.title).font(.body.weight(.medium)).foregroundStyle(Palette.ink)
                     }
                     .accessibilityIdentifier("help.\(topic.rawValue)")
                 }
             }
+            .shellRow()
             Section {
                 Button {
                     contactSupport()
@@ -97,7 +99,9 @@ struct HelpContent: View {
             } footer: {
                 Text("help.contact.footer \(AppInfo.supportEmail)")
             }
+            .shellRow()
         }
+        .shellList()
         .navigationTitle("help.title")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showsMail) {

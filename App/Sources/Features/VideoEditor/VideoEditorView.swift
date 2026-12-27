@@ -44,7 +44,7 @@ struct VideoEditorView: View {
                 let frame = AVMakeRect(aspectRatio: controller.displaySize, insideRect: CGRect(origin: .zero, size: proxy.size))
                 ZStack(alignment: .topLeading) {
                     VideoCanvas(player: controller.player, directPreview: controller.directPreview,
-                                displaySize: controller.displaySize, compare: model.compare,
+                                displaySize: controller.displaySize, compare: model.displayCompare,
                                 showsOriginal: model.showsOriginal,
                                 onHold: { model.isHolding = $0 },
                                 onSplit: { model.setSplit($0) })
@@ -69,13 +69,11 @@ struct VideoEditorView: View {
             .allowsHitTesting(false)
             .overlay(alignment: .topLeading) {
                 if controller.isReducedPreview {
-                    Text("video.preview1080")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 7).padding(.vertical, 3)
-                        .background(.black.opacity(0.45), in: Capsule())
-                        .foregroundStyle(.white.opacity(0.8))
-                        .padding(8)
+                    FrameTag(text: Text("video.preview1080"), systemImage: "exclamationmark.triangle.fill",
+                             iconColor: Palette.sunlit)
+                        .padding(Spacing.xs)
                         .allowsHitTesting(false)
+                        .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("video.preview1080")
                 }
             }
@@ -84,14 +82,8 @@ struct VideoEditorView: View {
                 Button {
                     controller.toggleMute()
                 } label: {
-                    Image(systemName: controller.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(width: 32, height: 32)
-                        .background(.black.opacity(0.45), in: Circle())
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                    OverlayIconLabel(systemImage: controller.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                 }
-                .foregroundStyle(.white)
                 .padding(4)
                 .accessibilityLabel(Text(controller.isMuted ? "video.unmute" : "video.mute"))
                 .accessibilityIdentifier("video.mute")
@@ -109,7 +101,7 @@ struct VideoPanel: View {
                 transport.togglePlay()
             } label: {
                 Image(systemName: transport.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 20))
+                    .font(.system(size: 22))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -118,7 +110,7 @@ struct VideoPanel: View {
             .accessibilityIdentifier("video.playPause")
 
             Text(verbatim: transport.elapsedText)
-                .font(.caption.monospacedDigit())
+                .font(Typography.data())
                 .foregroundStyle(.white)
                 .frame(minWidth: 34, alignment: .trailing)
                 .accessibilityHidden(true)
@@ -143,7 +135,7 @@ struct VideoPanel: View {
                 transport.toggleTimeFormat()
             } label: {
                 Text(verbatim: transport.trailingText)
-                    .font(.caption.monospacedDigit())
+                    .font(Typography.data())
                     .frame(minWidth: 40, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
             }
@@ -154,9 +146,9 @@ struct VideoPanel: View {
             .accessibilityHint(Text(transport.showsRemaining ? "video.time.hintDuration" : "video.time.hintRemaining"))
             .accessibilityIdentifier("video.trailingTime")
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, Spacing.xs)
         .padding(.vertical, 2)
-        .background(Color.black)
+        .background(Palette.Editor.background)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }

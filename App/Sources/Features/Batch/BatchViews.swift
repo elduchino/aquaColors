@@ -17,13 +17,18 @@ struct BatchChoiceSheet: View {
                     row(title: Text("batch.choice.auto"), subtitle: Text("batch.choice.auto.detail"), id: nil)
                         .accessibilityIdentifier("batch.choice.auto")
                 }
-                Section("batch.choice.presets") {
+                .shellRow()
+                Section {
                     ForEach(presets.all) { preset in
                         row(title: Text(verbatim: preset.name), subtitle: nil, id: preset.id)
                             .accessibilityIdentifier("batch.choice.\(preset.id)")
                     }
+                } header: {
+                    GroupHeader("batch.choice.presets")
                 }
+                .shellRow()
             }
+            .shellList()
             .navigationTitle(Text("batch.choice.title \(count)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -39,16 +44,17 @@ struct BatchChoiceSheet: View {
                         onStart(.auto)
                     }
                 } label: {
-                    Text("batch.start").frame(maxWidth: .infinity, minHeight: 34)
+                    Text("batch.start")
                 }
-                .buttonStyle(.borderedProminent)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(.bar)
+                .buttonStyle(.primary)
+                .padding(.horizontal, Spacing.sheet)
+                .padding(.vertical, Spacing.xs)
+                .background(Palette.background)
                 .accessibilityIdentifier("batch.start")
             }
         }
         .presentationDetents([.medium, .large])
+        .shellSheet()
     }
 
     private func row(title: Text, subtitle: Text?, id: String?) -> some View {
@@ -57,17 +63,16 @@ struct BatchChoiceSheet: View {
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    title.foregroundStyle(.primary)
-                    if let subtitle { subtitle.font(.footnote).foregroundStyle(.secondary) }
+                    title.foregroundStyle(Palette.ink)
+                    if let subtitle { subtitle.font(.footnote).foregroundStyle(Palette.ink2) }
                 }
                 Spacer()
                 if selectedID == id {
-                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor).fontWeight(.semibold)
+                    CheckMark()
                 }
             }
             .contentShape(Rectangle())
         }
-        .tint(.primary)
         .accessibilityAddTraits(selectedID == id ? .isSelected : [])
     }
 }
@@ -104,14 +109,19 @@ struct BatchScreen: View {
                 header(job)
                 List(job.items) { item in
                     BatchRow(item: item, progress: item.status == .processing ? center.fileProgress : nil)
+                        .listRowBackground(Palette.background)
+                        .listRowSeparatorTint(Palette.hairline)
                 }
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
                 .accessibilityIdentifier("batch.list")
                 footer(job)
             } else {
                 ContentUnavailableView("batch.gone", systemImage: "tray")
             }
         }
+        .background(Palette.background)
+        .foregroundStyle(Palette.ink)
         .navigationTitle(Text("batch.title"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(center.isRunning || job?.isUnfinished == true)
@@ -157,19 +167,20 @@ struct BatchScreen: View {
 
     private func header(_ job: BatchJob) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(phaseTitle(job)).font(.headline)
+            HStack(alignment: .firstTextBaseline) {
+                Text(phaseTitle(job)).font(Typography.display(24)).foregroundStyle(Palette.ink)
                 Spacer()
                 Text(verbatim: String(localized: "batch.counter \(job.currentNumber) \(job.items.count)"))
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .font(Typography.data(17))
+                    .foregroundStyle(Palette.ink2)
                     .accessibilityIdentifier("batch.counter")
             }
             ProgressView(value: job.progress(current: center.fileProgress))
+                .tint(Palette.ink)
                 .accessibilityIdentifier("batch.progress")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Spacing.screen)
+        .padding(.vertical, Spacing.s)
     }
 
     @ViewBuilder
@@ -179,19 +190,19 @@ struct BatchScreen: View {
             Button {
                 dismiss()
             } label: {
-                Text("export.done.done").frame(maxWidth: .infinity, minHeight: 34)
+                Text("export.done.done")
             }
-            .buttonStyle(.borderedProminent)
-            .padding(16)
+            .buttonStyle(.primary)
+            .padding(Spacing.screen)
             .accessibilityIdentifier("batch.done")
         case .awaitingExport:
             Button {
                 sheet = .options
             } label: {
-                Text("batch.export").frame(maxWidth: .infinity, minHeight: 34)
+                Text("batch.export")
             }
-            .buttonStyle(.borderedProminent)
-            .padding(16)
+            .buttonStyle(.primary)
+            .padding(Spacing.screen)
             .accessibilityIdentifier("batch.export")
         default:
             EmptyView()
@@ -247,9 +258,9 @@ struct BatchScreen: View {
         let saved = job?.savedCount ?? 0
         let skipped = job?.skipped ?? []
         var summary = String(localized: "batch.summary.saved \(saved)")
-        if !skipped.isEmpty { summary += " · " + String(localized: "batch.summary.skipped \(skipped.count)") }
+        if !skipped.isEmpty { summary += ", " + String(localized: "batch.summary.skipped \(skipped.count)") }
         if let cancelled = job?.cancelledCount, cancelled > 0 {
-            summary += " · " + String(localized: "batch.summary.cancelled \(cancelled)")
+            summary += ", " + String(localized: "batch.summary.cancelled \(cancelled)")
         }
         let details = skipped.map { entry in
             "\(BatchRow.filename(entry.assetID) ?? "—"): \(entry.reason.failure.shortReason)"
@@ -315,7 +326,7 @@ struct BatchRow: View {
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
-                Color(.secondarySystemBackground)
+                Palette.surface
                 if let thumbnail {
                     Image(uiImage: thumbnail).resizable().scaledToFill()
                 }
@@ -327,7 +338,7 @@ struct BatchRow: View {
                 }
             }
             .frame(width: 52, height: 52)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.thumbnail))
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: Self.filename(item.assetID) ?? "—").font(.subheadline).lineLimit(1).truncationMode(.middle)
                 status
@@ -343,27 +354,27 @@ struct BatchRow: View {
     @ViewBuilder
     private var status: some View {
         switch item.status {
-        case .waiting: Text("batch.status.waiting").font(.caption).foregroundStyle(.secondary)
+        case .waiting: Text("batch.status.waiting").font(.caption).foregroundStyle(Palette.ink2)
         case .processing:
             if let progress {
-                ProgressView(value: progress).frame(maxWidth: 140)
+                ProgressBar(value: progress, height: 4).frame(maxWidth: 140)
             } else {
-                Text("batch.status.processing").font(.caption).foregroundStyle(.secondary)
+                Text("batch.status.processing").font(.caption).foregroundStyle(Palette.ink2)
             }
-        case .done: Text("batch.status.done").font(.caption).foregroundStyle(.green)
+        case .done: Text("batch.status.done").font(.caption).foregroundStyle(Palette.ink2)
         case .failed(let reason):
-            Text(verbatim: String(localized: "batch.status.failed") + " · " + reason.failure.shortReason)
-                .font(.caption).foregroundStyle(.orange)
-        case .cancelled: Text("batch.status.cancelled").font(.caption).foregroundStyle(.secondary)
-        case .notProcessed: Text("batch.status.notProcessed").font(.caption).foregroundStyle(.orange)
+            Text(verbatim: String(localized: "batch.status.failed") + ": " + reason.failure.shortReason)
+                .font(.caption).foregroundStyle(Palette.warning)
+        case .cancelled: Text("batch.status.cancelled").font(.caption).foregroundStyle(Palette.ink2)
+        case .notProcessed: Text("batch.status.notProcessed").font(.caption).foregroundStyle(Palette.warning)
         }
     }
 
     @ViewBuilder
     private var statusIcon: some View {
         switch item.status {
-        case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.accent)
+        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Palette.warning)
         case .processing: ProgressView()
         default: EmptyView()
         }

@@ -16,7 +16,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("settings.appearance") {
+                Section {
                     choice("settings.appearance.system", selected: settings.appearance == .system, id: "settings.appearance.system") {
                         settings.appearance = .system
                     }
@@ -26,7 +26,10 @@ struct SettingsView: View {
                     choice("settings.appearance.dark", selected: settings.appearance == .dark, id: "settings.appearance.dark") {
                         settings.appearance = .dark
                     }
+                } header: {
+                    GroupHeader("settings.appearance")
                 }
+                .shellRow()
                 Section {
                     choice("settings.loading.raw", selected: settings.rawPreference == .raw, id: "settings.loading.raw") {
                         settings.rawPreference = .raw
@@ -35,10 +38,11 @@ struct SettingsView: View {
                         settings.rawPreference = .jpeg
                     }
                 } header: {
-                    Text("settings.loading")
+                    GroupHeader("settings.loading")
                 } footer: {
                     Text("settings.loading.footer")
                 }
+                .shellRow()
                 Section {
                     choice("settings.save.editExisting", selected: settings.photoSaveMode == .editExisting, id: "settings.save.editExisting") {
                         settings.photoSaveMode = .editExisting
@@ -47,26 +51,31 @@ struct SettingsView: View {
                         settings.photoSaveMode = .saveNew
                     }
                 } header: {
-                    Text("settings.save")
+                    GroupHeader("settings.save")
                 } footer: {
                     Text("settings.save.footer")
                 }
-                Section("settings.photoType") {
+                .shellRow()
+                Section {
                     ForEach(PhotoExportFormat.available) { format in
                         choice(LocalizedStringKey(format.title), verbatim: format.title, selected: settings.photoFormat == format,
                                id: "settings.photoType.\(format.rawValue)") {
                             settings.photoFormat = format
                         }
                     }
+                } header: {
+                    GroupHeader("settings.photoType")
                 }
+                .shellRow()
                 Section {
                     VStack(alignment: .leading) {
                         HStack {
                             Text("settings.photoQuality")
                             Spacer()
-                            Text(verbatim: String(format: "%.2f", settings.photoQuality)).monospacedDigit().foregroundStyle(.secondary)
+                            Text(verbatim: String(format: "%.2f", settings.photoQuality)).font(Typography.data(17)).foregroundStyle(Palette.ink2)
                         }
                         Slider(value: $settings.photoQuality, in: PhotoExportSettings.qualityRange, step: 0.01)
+                            .tint(Palette.accent)
                             .accessibilityLabel(Text("settings.photoQuality"))
                             .accessibilityValue(Text(verbatim: String(format: "%.2f", settings.photoQuality)))
                             .accessibilityIdentifier("settings.photoQuality")
@@ -74,7 +83,8 @@ struct SettingsView: View {
                 } footer: {
                     Text("settings.photoQuality.footer")
                 }
-                Section("settings.video") {
+                .shellRow()
+                Section {
                     Picker("settings.videoResolution", selection: $settings.videoResolution) {
                         ForEach(VideoResolution.allCases) { Text($0.title).tag($0) }
                     }
@@ -83,7 +93,10 @@ struct SettingsView: View {
                         ForEach(VideoQuality.allCases) { Text($0.title).tag($0) }
                     }
                     .accessibilityIdentifier("settings.videoQuality")
+                } header: {
+                    GroupHeader("settings.video")
                 }
+                .shellRow()
                 Section {
                     if pro.isPro {
                         choice("settings.watermark.off", selected: settings.proWatermark == .off, id: "settings.watermark.off") {
@@ -101,18 +114,26 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.watermark.getPro")
                     }
                 } header: {
-                    Text("settings.watermark")
+                    GroupHeader("settings.watermark")
                 }
+                .shellRow()
                 Section {
                     if pro.isPro {
-                        Label("menu.proActive", systemImage: "checkmark.seal.fill")
-                            .foregroundStyle(Color.accentColor)
+                        Label {
+                            Text("menu.proActive").fontWeight(.semibold)
+                        } icon: {
+                            Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.accent)
+                        }
                             .accessibilityIdentifier("settings.proActive")
                     } else {
                         Button {
                             paywall = pro.gate(.getPro) {}
                         } label: {
-                            Label("menu.getPro", systemImage: "crown.fill")
+                            Label {
+                                Text("menu.getPro").fontWeight(.semibold)
+                            } icon: {
+                                Image(systemName: "crown.fill").foregroundStyle(Palette.accent)
+                            }
                         }
                         .accessibilityIdentifier("settings.getPro")
                     }
@@ -128,11 +149,12 @@ struct SettingsView: View {
                     .disabled(store.isRestoring)
                     .accessibilityIdentifier("settings.restore")
                 } header: {
-                    Text("settings.purchases")
+                    GroupHeader("settings.purchases")
                 }
-                Section("settings.about") {
+                .shellRow()
+                Section {
                     LabeledContent("settings.version") {
-                        Text(verbatim: AppInfo.versionText).monospacedDigit()
+                        Text(verbatim: AppInfo.versionText).font(Typography.data(17)).foregroundStyle(Palette.ink2)
                     }
                     .accessibilityIdentifier("settings.version")
                     Button("menu.privacy") { openURL(AppInfo.privacyURL) }
@@ -141,8 +163,12 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.terms")
                     Button("menu.support") { showsHelp = true }
                         .accessibilityIdentifier("settings.support")
+                } header: {
+                    GroupHeader("settings.about")
                 }
+                .shellRow()
             }
+            .shellList()
             .navigationTitle("settings.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -173,10 +199,10 @@ struct SettingsView: View {
                 Group {
                     if let verbatim { Text(verbatim: verbatim) } else { Text(title) }
                 }
-                .foregroundStyle(Color.primary)
+                .foregroundStyle(Palette.ink)
                 Spacer()
                 if selected {
-                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor).fontWeight(.semibold)
+                    CheckMark()
                 }
             }
             .contentShape(Rectangle())

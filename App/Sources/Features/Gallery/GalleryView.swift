@@ -33,7 +33,7 @@ struct GalleryView: View {
                 bottomBar
             }
         }
-        .background(Color(.systemBackground))
+        .background(Palette.background)
         .overlay {
             SideMenu(isPresented: $showsMenu, paywall: $paywall) { item in
                 switch item {
@@ -87,32 +87,28 @@ struct GalleryView: View {
         case .notDetermined:
             EmptyStateView(systemImage: "photo.on.rectangle.angled", title: "gallery.noAccess.title",
                            message: "gallery.notDetermined.message") {
-                VStack(spacing: 12) {
-                    Button("access.allow") { Task { await access.request() } }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("gallery.allowAccess")
-                    tryExampleButton
-                }
+                Button("access.allow") { Task { await access.request() } }
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("gallery.allowAccess")
+                tryExampleButton
             }
         case .denied:
             EmptyStateView(systemImage: "lock.shield", title: "gallery.noAccess.title",
                            message: "gallery.denied.message") {
-                VStack(spacing: 12) {
-                    Button("gallery.openSettings") { access.openSettings() }
-                        .buttonStyle(.borderedProminent)
-                        .accessibilityIdentifier("gallery.openSettings")
-                    tryExampleButton
-                }
+                Button("gallery.openSettings") { access.openSettings() }
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("gallery.openSettings")
+                tryExampleButton
             }
         case .full, .limited:
             if !model.isLoaded {
-                ProgressView()
+                ProgressView().tint(Palette.ink2)
             } else if model.count == 0 {
                 if access.state == .limited {
-                    EmptyStateView(systemImage: "checkmark.circle", title: "gallery.limitedEmpty.title",
+                    EmptyStateView(systemImage: "photo.badge.plus", title: "gallery.limitedEmpty.title",
                                    message: "gallery.limitedEmpty.message") {
                         Button("gallery.selectMore") { access.presentLimitedPicker() }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.primary)
                     }
                 } else {
                     EmptyStateView(systemImage: "photo.stack", title: "gallery.empty.title",
@@ -127,7 +123,8 @@ struct GalleryView: View {
     /// Примеры работают без доступа к «Фото» (ТЗ, S03).
     private var tryExampleButton: some View {
         Button("gallery.tryExample") { open(ExampleMedia.photo.route) }
-            .buttonStyle(.bordered)
+            .buttonStyle(.text)
+            .frame(maxWidth: .infinity)
             .accessibilityIdentifier("gallery.tryExample")
     }
 
@@ -148,32 +145,31 @@ struct GalleryView: View {
         }
     }
 
+    /// Низ галереи: главная кнопка на всю ширину; в режиме выбора слева — Cancel.
     private var bottomBar: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Spacing.xs) {
             if model.selection.limitHintVisible {
-                Text("gallery.maximum")
+                Label("gallery.maximum", systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Palette.warning)
                     .accessibilityIdentifier("gallery.maximumHint")
             }
-            ZStack {
-                mainButton
+            HStack(spacing: Spacing.s) {
                 if model.selection.isActive {
-                    HStack {
-                        Button("gallery.cancel") {
-                            withAnimation(.snappy) { model.selection.cancel() }
-                        }
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityIdentifier("gallery.cancelSelection")
-                        Spacer()
+                    Button("gallery.cancel") {
+                        withAnimation(.snappy) { model.selection.cancel() }
                     }
+                    .buttonStyle(.text)
+                    .accessibilityIdentifier("gallery.cancelSelection")
                 }
+                mainButton
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Spacing.screen)
+        .padding(.top, Spacing.s)
+        .padding(.bottom, Spacing.xs)
         .frame(maxWidth: .infinity)
-        .background(.bar)
+        .background(BarBackground())
     }
 
     @ViewBuilder
@@ -186,9 +182,9 @@ struct GalleryView: View {
                     open(route)
                 }
             } label: {
-                Text("gallery.editSelected").frame(minWidth: 180, minHeight: 32)
+                Text("gallery.editSelected")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.primary)
             .disabled(model.selection.bottomState == .editSelectedDisabled)
             .accessibilityIdentifier("gallery.editSelected")
         case .correct, .maximumReached:
@@ -201,9 +197,9 @@ struct GalleryView: View {
                     if items.count >= 2 { batchItems = items }
                 }
             } label: {
-                Text("gallery.correct \(model.selection.count)").frame(minWidth: 180, minHeight: 32)
+                Text("gallery.correct \(model.selection.count)")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.primary)
             .accessibilityIdentifier("gallery.correct")
         }
     }
@@ -215,43 +211,34 @@ private struct LimitedBanner: View {
     let selectMore: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "photo.on.rectangle")
+                .foregroundStyle(Palette.ink2)
+                .accessibilityHidden(true)
             Text("gallery.limited.count \(count)")
                 .font(.subheadline)
+                .foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button("gallery.selectMore", action: selectMore)
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 44)
+                .buttonStyle(.text)
+                .font(.subheadline)
                 .accessibilityIdentifier("gallery.selectMore")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 4)
-        .background(Color.accentColor.opacity(0.12))
+        .padding(.horizontal, Spacing.screen)
+        .background(Palette.surface)
         .accessibilityElement(children: .contain)
     }
 }
 
-/// Пустое состояние: иконка, заголовок, текст и действие. Не выглядит как ошибка.
-struct EmptyStateView<Action: View>: View {
-    let systemImage: String
-    let title: LocalizedStringKey
-    let message: LocalizedStringKey
-    @ViewBuilder let action: () -> Action
+/// Фон нижней панели: материал (на iOS 26 — стекло); с Reduce Transparency — сплошная поверхность.
+struct BarBackground: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 48))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                Text(title).font(.title3.bold()).multilineTextAlignment(.center)
-                Text(message).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                action().padding(.top, 6)
-            }
-            .padding(32)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 80)
+        if reduceTransparency {
+            Palette.surface.ignoresSafeArea(edges: .bottom)
+        } else {
+            Rectangle().fill(.bar).ignoresSafeArea(edges: .bottom)
         }
     }
 }

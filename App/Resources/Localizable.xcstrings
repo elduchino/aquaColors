@@ -56,7 +56,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancel Batch"
+            "value": "Cancel batch"
           }
         }
       }
@@ -68,7 +68,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep Going"
+            "value": "Keep going"
           }
         }
       }
@@ -584,7 +584,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magic Wand…"
+            "value": "Analyzing colors…"
           }
         }
       }
@@ -813,6 +813,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't open this file"
+          }
+        }
+      }
+    },
+    "editor.failed.hint": {
+      "extractionState": "manual",
+      "comment": "Editor: file failed to open, what to do.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go back to the gallery and pick another file."
           }
         }
       }
@@ -1069,6 +1081,30 @@
         }
       }
     },
+    "editor.split.original": {
+      "extractionState": "manual",
+      "comment": "Split label on the left (before) side of the frame.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        }
+      }
+    },
+    "editor.split.result": {
+      "extractionState": "manual",
+      "comment": "Split label on the right (after) side of the frame.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result"
+          }
+        }
+      }
+    },
     "editor.splitLine": {
       "comment": "VoiceOver label of the split line.",
       "extractionState": "manual",
@@ -1280,7 +1316,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change Original"
+            "value": "Replace original"
           }
         }
       }
@@ -1292,7 +1328,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Change the original photo?"
+            "value": "Replace the original photo?"
           }
         }
       }
@@ -1316,7 +1352,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The image could not be rendered."
+            "value": "The image couldn't be rendered."
           }
         }
       }
@@ -1388,7 +1424,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Something went wrong: %@"
+            "value": "The file couldn't be saved (%@). Try again."
           }
         }
       }
@@ -1400,7 +1436,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not save"
+            "value": "Couldn't save"
           }
         }
       }
@@ -1412,7 +1448,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The original file could not be read. It may have been deleted or is still in iCloud."
+            "value": "The original file couldn't be read. It may have been deleted or is still downloading from iCloud."
           }
         }
       }
@@ -2060,7 +2096,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support: %@. The email includes the app version, device model and iOS version — no photos or videos."
+            "value": "Support: %@. The email includes the app version, device model and iOS version. No photos or videos are attached."
           }
         }
       }
@@ -2996,7 +3032,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When both a RAW and JPEG photo are available, choose whether to load the Raw or JPEG Photo."
+            "value": "When a photo has both RAW and JPEG versions, choose which one opens."
           }
         }
       }
@@ -3284,7 +3320,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The purchase couldn't be completed. Please try again."
+            "value": "The purchase didn't go through. Try again."
           }
         }
       }
@@ -3332,7 +3368,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The App Store couldn't verify this purchase. Please try again."
+            "value": "The App Store couldn't verify this purchase. Try again in a moment."
           }
         }
       }

@@ -20,7 +20,7 @@ struct SideMenu: View {
     var body: some View {
         ZStack(alignment: .leading) {
             if isPresented {
-                Color.black.opacity(0.4)
+                Palette.deep.opacity(0.5)
                     .ignoresSafeArea()
                     .onTapGesture { close() }
                     .accessibilityLabel(Text("common.close"))
@@ -40,32 +40,37 @@ struct SideMenu: View {
                 Button(action: close) {
                     Image(systemName: "xmark")
                         .font(.system(size: 17, weight: .semibold))
-                        .frame(width: 44, height: 44)
+                        .frame(width: Size.touch, height: Size.touch)
                         .contentShape(Rectangle())
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(Palette.ink)
                 .accessibilityLabel(Text("common.close"))
                 .accessibilityIdentifier("menu.close")
                 Spacer()
             }
             .padding(.leading, 8)
             Text(verbatim: AppInfo.displayName)
-                .font(.title3.bold())
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+                .font(Typography.display(26))
+                .foregroundStyle(Palette.ink)
+                .padding(.horizontal, Spacing.sheet)
+                .padding(.top, Spacing.xs)
+                .padding(.bottom, Spacing.m)
                 .accessibilityAddTraits(.isHeader)
             row("menu.examplePhoto", systemImage: "photo", id: "menu.examplePhoto") { go(.example(.photo)) }
             row("menu.exampleVideo", systemImage: "film", id: "menu.exampleVideo") { go(.example(.video)) }
-            Divider().padding(.vertical, 6)
+            Palette.hairline.frame(height: 1).padding(.vertical, Spacing.xs).padding(.horizontal, Spacing.sheet)
             row("menu.support", systemImage: "questionmark.circle", id: "menu.support") { go(.support) }
             row("menu.privacy", systemImage: "hand.raised", id: "menu.privacy") { openURL(AppInfo.privacyURL) }
             row("menu.terms", systemImage: "doc.text", id: "menu.terms") { openURL(AppInfo.termsURL) }
-            Divider().padding(.vertical, 6)
+            Palette.hairline.frame(height: 1).padding(.vertical, Spacing.xs).padding(.horizontal, Spacing.sheet)
             if pro.isPro {
-                Label("menu.proActive", systemImage: "checkmark.seal.fill")
+                Label {
+                    Text("menu.proActive").foregroundStyle(Palette.ink)
+                } icon: {
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Palette.accent)
+                }
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Spacing.sheet)
                     .frame(minHeight: 48)
                     .accessibilityIdentifier("menu.proActive")
             } else {
@@ -73,20 +78,18 @@ struct SideMenu: View {
                     close()
                     paywall = pro.gate(.getPro) {}
                 } label: {
-                    Label("menu.getPro", systemImage: "crown.fill")
-                        .font(.body.weight(.semibold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    Text("menu.getPro")
                 }
-                .buttonStyle(.borderedProminent)
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
+                .buttonStyle(.primary)
+                .padding(.horizontal, Spacing.m)
+                .padding(.top, Spacing.xs)
                 .accessibilityIdentifier("menu.getPro")
             }
             Spacer()
         }
         .frame(width: Self.width, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .background(Palette.background.ignoresSafeArea())
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityIdentifier("menu")
@@ -94,12 +97,17 @@ struct SideMenu: View {
 
     private func row(_ title: LocalizedStringKey, systemImage: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
+            Label {
+                Text(title).foregroundStyle(Palette.ink)
+            } icon: {
+                Image(systemName: systemImage).foregroundStyle(Palette.ink2)
+            }
+                .font(Typography.body)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Spacing.sheet)
                 .contentShape(Rectangle())
         }
-        .foregroundStyle(.primary)
+        .buttonStyle(.plain)
         .accessibilityIdentifier(id)
     }
 

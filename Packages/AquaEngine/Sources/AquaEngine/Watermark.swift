@@ -12,8 +12,8 @@ import Foundation
 public final class Watermark: @unchecked Sendable {
     public let text: String
 
-    /// Высота шрифта — доля короткой стороны кадра.
-    public static let fontFraction = 0.045
+    /// Высота шрифта — доля короткой стороны кадра (этап 6.5: 0.045 → 0.036, знак не спорит с деталями кадра).
+    public static let fontFraction = 0.036
     /// Отступ от правого и нижнего края — доля короткой стороны.
     public static let marginFraction = 0.03
     /// Непрозрачность надписи.

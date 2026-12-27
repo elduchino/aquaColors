@@ -268,8 +268,32 @@ final class VideoEditorController: EditorController {
         }.value
     }
 
+    /// Миниатюры пресетов: кадр на текущем времени, таймлайн ролика и `Params` пресета.
+    func presetPreviews(_ params: [Params], maxSide: CGFloat) async -> [UIImage?] {
+        guard let asset else { return params.map { _ in nil } }
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: maxSide, height: maxSide)
+        generator.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 2)
+        generator.requestedTimeToleranceAfter = CMTime(value: 1, timescale: 2)
+        let time = CMTime(seconds: transport.currentTime, preferredTimescale: 600)
+        guard let (cgImage, actual) = try? await generator.image(at: time) else { return params.map { _ in nil } }
+        var snapshot = state.snapshot()
+        snapshot.mode = .result
+        snapshot.watermark = nil
+        let seconds = actual.seconds
+        return await Task.detached(priority: .utility) {
+            let source = CIImage(cgImage: cgImage)
+            return params.map { value in
+                var shot = snapshot
+                shot.params = value
+                return PresetPreview.render(FrameRenderer().render(source, time: seconds, snapshot: shot), extent: source.extent)
+            }
+        }.value
+    }
+
     func compareChanged() {
-        state.mode = model.compare
+        state.mode = model.displayCompare
         state.isHoldingOriginal = model.isHolding
         refreshFrame()
     }

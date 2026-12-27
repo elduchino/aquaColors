@@ -19,7 +19,7 @@ struct GalleryCell: View {
         let id = asset?.localIdentifier
         let isSelected = id.map(model.selection.contains) ?? false
         ZStack(alignment: .bottomTrailing) {
-            Color(.secondarySystemBackground)
+            Palette.surface
             if let image, loadedID == id {
                 Image(uiImage: image)
                     .resizable()
@@ -29,17 +29,17 @@ struct GalleryCell: View {
             }
             if let asset, asset.mediaType == .video {
                 Text(verbatim: DurationText.string(asset.duration))
-                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .font(Typography.data(13))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.8), radius: 2)
-                    .padding(4)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 4)
+            }
+            if isSelected {
+                Color.black.opacity(0.15)
             }
             if model.selection.isActive {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.white, isSelected ? Color.accentColor : Color.black.opacity(0.25))
-                    .shadow(color: .black.opacity(0.5), radius: 2)
+                SelectionMark(isSelected: isSelected)
                     .padding(6)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             }
@@ -47,7 +47,7 @@ struct GalleryCell: View {
         .frame(width: side, height: side)
         .clipped()
         .overlay {
-            if isSelected { Rectangle().strokeBorder(Color.accentColor, lineWidth: 3) }
+            if isSelected { Rectangle().strokeBorder(Palette.accent, lineWidth: Line.selection) }
         }
         .contentShape(Rectangle())
         .onTapGesture {

@@ -57,8 +57,11 @@ enum ExampleMedia: String, CaseIterable, Sendable {
 final class ExampleArt {
     static let shared = ExampleArt()
 
-    /// Фото-пример «до / после» (S17, слайд 1).
+    /// Фото-пример «до / после» одной картинкой (S14-подобные миниатюры).
     private(set) var photoSplit: UIImage?
+    /// Фото-пример отдельно «до» и «после» — для `SplitPicture` с движением линии (S17 / S04, слайд 1).
+    private(set) var photoOriginal: UIImage?
+    private(set) var photoResult: UIImage?
     /// Кадр видео-примера «до / после» (слайд 2: split с ползунком рисует экран).
     private(set) var videoSplit: UIImage?
     /// Три стартовых пресета на одном кадре (слайд 3), по порядку `StarterPresets.all`.
@@ -72,9 +75,11 @@ final class ExampleArt {
         guard task == nil else { return }
         task = Task {
             if let url = ExampleMedia.photo.url {
-                let (split, thumbs) = await Task.detached(priority: .userInitiated) { Self.renderPhoto(url) }.value
-                photoSplit = split
-                presetThumbnails = thumbs
+                let art = await Task.detached(priority: .userInitiated) { Self.renderPhoto(url) }.value
+                photoSplit = art.split
+                photoOriginal = art.original
+                photoResult = art.result
+                presetThumbnails = art.thumbs
             }
             if let url = ExampleMedia.video.url {
                 videoSplit = await Self.renderVideoFrame(url)
@@ -82,8 +87,21 @@ final class ExampleArt {
         }
     }
 
-    private nonisolated static func renderPhoto(_ url: URL) -> (UIImage?, [UIImage]) {
-        guard let source = CIImage(contentsOf: url, options: [.applyOrientationProperty: true]) else { return (nil, []) }
+    private struct PhotoArt: Sendable {
+        var split: UIImage?
+        var original: UIImage?
+        var result: UIImage?
+        var thumbs: [UIImage] = []
+    }
+
+    private nonisolated static func uiImage(_ image: CIImage, extent: CGRect) -> UIImage? {
+        guard let cg = RenderContext.shared.createCGImage(image, from: extent, format: .RGBA8,
+                                                          colorSpace: RenderContext.displayP3) else { return nil }
+        return UIImage(cgImage: cg)
+    }
+
+    private nonisolated static func renderPhoto(_ url: URL) -> PhotoArt {
+        guard let source = CIImage(contentsOf: url, options: [.applyOrientationProperty: true]) else { return PhotoArt() }
         let image = scaled(source, maxSide: maxSide)
         let wand = Analyzer().analyze(image)
         let result = Pipeline().apply(wand.params, analysis: wand.analysis, to: image).cropped(to: image.extent)
@@ -95,7 +113,8 @@ final class ExampleArt {
                                                               colorSpace: RenderContext.displayP3) else { return nil }
             return UIImage(cgImage: cg)
         }
-        return (split, thumbs)
+        return PhotoArt(split: split, original: uiImage(image, extent: image.extent),
+                        result: uiImage(result, extent: image.extent), thumbs: thumbs)
     }
 
     private static func renderVideoFrame(_ url: URL) async -> UIImage? {
