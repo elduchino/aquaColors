@@ -4,23 +4,28 @@ import SwiftUI
 /// Свои глифы инструментов (Magic Wand + 11, docs/design/plan.md, раздел 5): сетка 24, линия 1.75, скруглённые
 /// концы — в духе SF Symbols. Смысл глифа — что инструмент делает с кадром. Рисуются `Canvas` цветом
 /// `foregroundStyle` (тонируются как символы), размер — `size`, толщина линии масштабируется вместе с ним.
+/// При Bold Text линии толще (×1.4), а там, где детали слились бы, раздвинуты.
 struct ToolGlyph: View {
     let slot: ToolSlot
     var size: CGFloat = 24
 
+    @Environment(\.legibilityWeight) private var legibilityWeight
+
     var body: some View {
-        Canvas { ctx, canvasSize in
+        let bold = legibilityWeight == .bold
+        return Canvas { ctx, canvasSize in
             let k = canvasSize.width / 24
             ctx.scaleBy(x: k, y: k)
-            Self.draw(slot, in: &ctx)
+            Self.draw(slot, bold: bold, in: &ctx)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 
     // swiftlint:disable:next function_body_length cyclomatic_complexity
-    private static func draw(_ slot: ToolSlot, in ctx: inout GraphicsContext) {
-        let style = StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round)
+    private static func draw(_ slot: ToolSlot, bold: Bool, in ctx: inout GraphicsContext) {
+        let weight: CGFloat = bold ? 1.4 : 1
+        let style = StrokeStyle(lineWidth: 1.75 * weight, lineCap: .round, lineJoin: .round)
         let ink = GraphicsContext.Shading.foreground
         func stroke(_ path: Path, _ c: GraphicsContext) { c.stroke(path, with: ink, style: style) }
         func fill(_ path: Path, _ c: GraphicsContext) { c.fill(path, with: ink) }
@@ -86,8 +91,9 @@ struct ToolGlyph: View {
             for i in 0..<8 {
                 let a = Double(i) * .pi / 4
                 var ray = Path()
-                ray.move(to: CGPoint(x: 12 + cos(a) * 6.8, y: 12 + sin(a) * 6.8))
-                ray.addLine(to: CGPoint(x: 12 + cos(a) * 9.3, y: 12 + sin(a) * 9.3))
+                let inner = bold ? 7.4 : 6.8, outer = bold ? 9.7 : 9.3
+                ray.move(to: CGPoint(x: 12 + cos(a) * inner, y: 12 + sin(a) * inner))
+                ray.addLine(to: CGPoint(x: 12 + cos(a) * outer, y: 12 + sin(a) * outer))
                 stroke(ray, ctx)
             }
         case .sharpness:
@@ -117,27 +123,31 @@ struct ToolGlyph: View {
             diagonal.move(to: CGPoint(x: 19, y: 5))
             diagonal.addLine(to: CGPoint(x: 5, y: 19))
             stroke(diagonal, ctx)
+            // Толстые знаки — меньше и дальше от рамки и диагонали.
+            let c: CGFloat = bold ? 9.1 : 8.75, arm: CGFloat = bold ? 1.7 : 2.25
             var plus = Path()
-            plus.move(to: CGPoint(x: 6.5, y: 9))
-            plus.addLine(to: CGPoint(x: 11, y: 9))
-            plus.move(to: CGPoint(x: 8.75, y: 6.75))
-            plus.addLine(to: CGPoint(x: 8.75, y: 11.25))
+            plus.move(to: CGPoint(x: c - arm, y: bold ? c : 9))
+            plus.addLine(to: CGPoint(x: c + arm, y: bold ? c : 9))
+            plus.move(to: CGPoint(x: c, y: (bold ? c : 9) - arm))
+            plus.addLine(to: CGPoint(x: c, y: (bold ? c : 9) + arm))
             stroke(plus, ctx)
             var minus = Path()
-            minus.move(to: CGPoint(x: 13, y: 15.5))
-            minus.addLine(to: CGPoint(x: 17.5, y: 15.5))
+            minus.move(to: CGPoint(x: bold ? 13.4 : 13, y: bold ? 15.2 : 15.5))
+            minus.addLine(to: CGPoint(x: bold ? 16.8 : 17.5, y: bold ? 15.2 : 15.5))
             stroke(minus, ctx)
         case .highlights, .shadows:
             stroke(circle, ctx)
             var hatched = ctx
             hatched.clip(to: circle)
             let top = tool == .highlights
-            for i in 0..<4 {
-                let y = top ? 6.0 + Double(i) * 2.2 : 12.8 + Double(i) * 2.2
+            // При Bold Text штрихов меньше: четыре толстых слились бы в заливку.
+            let rows: [Double] = bold ? (top ? [7.0, 9.3] : [14.7, 17.0])
+                : (0..<4).map { (top ? 6.0 : 12.8) + Double($0) * 2.2 }
+            for y in rows {
                 var hatch = Path()
                 hatch.move(to: CGPoint(x: 3, y: y))
                 hatch.addLine(to: CGPoint(x: 21, y: y))
-                hatched.stroke(hatch, with: ink, style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+                hatched.stroke(hatch, with: ink, style: StrokeStyle(lineWidth: bold ? 1.5 : 1.2, lineCap: .round))
             }
             var middle = Path()
             middle.move(to: CGPoint(x: 4, y: 12))

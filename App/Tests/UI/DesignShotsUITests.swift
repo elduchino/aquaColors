@@ -22,7 +22,7 @@ final class DesignShotsUITests: XCTestCase {
     @MainActor
     private func launch(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += arguments + ["-AQUA_FAKE_STORE", "1", "-AQUA_RESET_SETTINGS", "1", "-AQUA_NO_REVEAL", "1"]
+        app.launchArguments += arguments + ["-AQUA_FAKE_STORE", "1", "-AQUA_RESET_SETTINGS", "1", "-AQUA_RESET_PRESETS", "1", "-AQUA_NO_REVEAL", "1"]
         if let size = ProcessInfo.processInfo.environment["AQUA_SHOTS_TEXT"], !size.isEmpty {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory\(size.prefix(1).uppercased() + size.dropFirst())"]
         }

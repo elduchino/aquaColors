@@ -41,6 +41,11 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(settings.appearance.colorScheme)
+        .task {
+            // Картинки paywall и онбординга — заранее, когда первый экран уже показан: не в ущерб старту и галерее.
+            try? await Task.sleep(for: .seconds(1.5))
+            ExampleArt.shared.prepare(priority: .utility)
+        }
         .onChange(of: flow.isReplaying) { _, replaying in
             // Повтор онбординга из S18: листы закрываются вместе с галереей, после — снова галерея.
             if replaying { path = [] }

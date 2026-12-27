@@ -32,6 +32,11 @@ protocol EditorController: AnyObject {
     func splitThumbnail(maxSide: CGFloat) async -> UIImage?
     /// Миниатюры пресетов S11 на текущем кадре: те же правки поверх анализа файла, по одной на набор `Params`.
     func presetPreviews(_ params: [Params], maxSide: CGFloat) async -> [UIImage?]
+    /// Анализ миниатюр: по смене значения открытый лист S11 отменяет рендер и строит их заново.
+    var presetPreviewKey: PresetPreviewKey { get }
+    /// Номер исходного кадра миниатюр (меняется при воспроизведении видео): лист перестраивает их следом,
+    /// не прерывая идущий рендер.
+    var presetPreviewFrame: Int { get }
     /// Можно экспортировать: анализ и превью готовы.
     var isExportReady: Bool { get }
     /// Что экспортировать (S13).
@@ -110,7 +115,8 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
         .modifier(ExportFlowModifier(coordinator: export))
         .sheet(isPresented: $showsPresets) {
             PresetSheet(library: presets, currentID: model.presetID, currentParams: model.params,
-                        autoParams: model.edit?.autoParams ?? Params(),
+                        sourceKey: { controller.presetPreviewKey },
+                        sourceFrame: { controller.presetPreviewFrame },
                         previews: { await controller.presetPreviews($0, maxSide: 144) },
                         thumbnail: { await controller.splitThumbnail(maxSide: 900) },
                         onApply: { model.applyPreset($0) })

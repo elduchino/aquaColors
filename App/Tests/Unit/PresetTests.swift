@@ -18,6 +18,24 @@ struct PresetTests {
         return params
     }
 
+    @Test func resetArgumentRemovesOnlyCustomPresets() throws {
+        let store = InMemoryPresetStore()
+        try Self.library(pro: true, store: store).add(name: "Left over", params: Params())
+        let suite = "PresetTests.reset"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        _ = PresetLibrary(store: store, pro: ProAccess(isPro: false), defaults: defaults)
+        #expect(store.load().count == 1)
+
+        defaults.set(true, forKey: "AQUA_RESET_PRESETS")
+        let library = PresetLibrary(store: store, pro: ProAccess(isPro: false), defaults: defaults)
+        #expect(library.custom.isEmpty)
+        #expect(store.load().isEmpty)
+        #expect(library.all.count == StarterPresets.all.count)
+    }
+
     @Test func startersComeFirstAndCannotBeDeletedOrRenamed() throws {
         let library = Self.library()
         #expect(library.all.map(\.id) == [StarterPresets.shallowTropicalID, StarterPresets.deepBlueID,

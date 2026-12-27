@@ -268,6 +268,13 @@ final class VideoEditorController: EditorController {
         }.value
     }
 
+    var presetPreviewKey: PresetPreviewKey {
+        PresetPreviewKey(isReady: model.phase == .ready, autoParams: model.edit?.autoParams ?? Params())
+    }
+
+    /// Двухсекундный отрезок, на котором стоит кадр: чаще миниатюры не перестраивать.
+    var presetPreviewFrame: Int { Int(transport.currentTime / 2) }
+
     /// Миниатюры пресетов: кадр на текущем времени, таймлайн ролика и `Params` пресета.
     func presetPreviews(_ params: [Params], maxSide: CGFloat) async -> [UIImage?] {
         guard let asset else { return params.map { _ in nil } }
@@ -282,14 +289,14 @@ final class VideoEditorController: EditorController {
         snapshot.mode = .result
         snapshot.watermark = nil
         let seconds = actual.seconds
-        return await Task.detached(priority: .utility) {
-            let source = CIImage(cgImage: cgImage)
-            return params.map { value in
-                var shot = snapshot
-                shot.params = value
-                return PresetPreview.render(FrameRenderer().render(source, time: seconds, snapshot: shot), extent: source.extent)
-            }
-        }.value
+        guard !Task.isCancelled else { return params.map { _ in nil } }
+        let source = CIImage(cgImage: cgImage)
+        let base = snapshot
+        return await PresetPreview.renderAll(count: params.count) { index in
+            var shot = base
+            shot.params = params[index]
+            return PresetPreview.render(FrameRenderer().render(source, time: seconds, snapshot: shot), extent: source.extent)
+        }
     }
 
     func compareChanged() {

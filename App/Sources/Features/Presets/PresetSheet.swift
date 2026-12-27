@@ -10,8 +10,11 @@ struct PresetSheet: View {
     let currentID: String?
     /// Значения инструментов сейчас — их сохраняет Add Preset.
     let currentParams: Params
-    /// Значения Magic Wand файла — миниатюра Original (Default).
-    var autoParams = Params()
+    /// Анализ, по которому построены миниатюры; читается в `body`, чтобы лист видел изменения.
+    /// `autoParams` из него — миниатюра Original (Default).
+    var sourceKey: () -> PresetPreviewKey = { PresetPreviewKey() }
+    /// Номер исходного кадра; читается только в задаче миниатюр (не перерисовывать лист на каждом кадре).
+    var sourceFrame: () -> Int = { 0 }
     /// Миниатюры на текущем кадре (тем же `Pipeline`, маленькие копии, асинхронно).
     var previews: ([Params]) async -> [UIImage?] = { $0.map { _ in nil } }
     let thumbnail: () async -> UIImage?
@@ -26,8 +29,14 @@ struct PresetSheet: View {
     /// Миниатюры по идентификатору пресета; Original (Default) — ключ "".
     @State private var images: [String: UIImage] = [:]
 
+    private struct PreviewRequest: Equatable {
+        var key: PresetPreviewKey
+        var presets: [String]
+    }
+
     var body: some View {
-        NavigationStack {
+        let request = PreviewRequest(key: sourceKey(), presets: library.all.map(\.id))
+        return NavigationStack {
             ScrollViewReader { reader in
             List {
                 Section {
@@ -61,7 +70,7 @@ struct PresetSheet: View {
                 .background(Palette.background)
                 .accessibilityIdentifier("preset.add")
             }
-            .task(id: library.all.map(\.id)) { await loadPreviews() }
+            .task(id: request) { await followSource(autoParams: request.key.autoParams) }
             .navigationTitle("preset.title")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -136,14 +145,27 @@ struct PresetSheet: View {
         .accessibilityIdentifier(identifier)
     }
 
-    /// Миниатюры всех пресетов одним проходом в фоне; лента и лист не ждут.
-    private func loadPreviews() async {
+    /// Строит миниатюры и перестраивает их, когда сменился исходный кадр. Смена кадра не отменяет идущий
+    /// рендер: при медленном рендере во время воспроизведения миниатюры иначе не появились бы вовсе.
+    private func followSource(autoParams: Params) async {
+        while !Task.isCancelled {
+            let frame = sourceFrame()
+            await loadPreviews(autoParams: autoParams)
+            while !Task.isCancelled, sourceFrame() == frame {
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+    }
+
+    /// Миниатюры всех пресетов одним проходом в фоне; лента и лист не ждут. При перестройке старые видны,
+    /// пока не готовы новые.
+    private func loadPreviews(autoParams: Params) async {
         let presets = library.all
         let keys = [""] + presets.map(\.id)
         let params = [autoParams] + presets.map(\.params)
         let rendered = await previews(params)
         guard !Task.isCancelled else { return }
-        var result: [String: UIImage] = [:]
+        var result = images.filter { keys.contains($0.key) }
         for (key, image) in zip(keys, rendered) { if let image { result[key] = image } }
         images = result
     }

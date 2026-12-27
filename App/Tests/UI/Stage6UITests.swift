@@ -17,7 +17,7 @@ final class Stage6UITests: XCTestCase {
     @MainActor
     private func launch(_ arguments: [String] = ["-AQUA_SKIP_ONBOARDING", "1"], store: String = "1") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += arguments + ["-AQUA_FAKE_STORE", store, "-AQUA_RESET_SETTINGS", "1", "-AQUA_NO_REVEAL", "1"]
+        app.launchArguments += arguments + ["-AQUA_FAKE_STORE", store, "-AQUA_RESET_SETTINGS", "1", "-AQUA_RESET_PRESETS", "1", "-AQUA_NO_REVEAL", "1"]
         app.launch()
         return app
     }

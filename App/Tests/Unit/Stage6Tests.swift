@@ -219,3 +219,38 @@ struct Stage6Tests {
         #expect(url.absoluteString.contains(AppInfo.supportEmail))
     }
 }
+
+/// Кэш картинок примера (paywall, онбординг).
+struct ExampleArtCacheTests {
+    private static func image(_ color: UIColor) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 8, height: 6), format: format).image { context in
+            color.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 6))
+        }
+    }
+
+    @Test func writesReadsAndReplacesOnKeyChange() throws {
+        let root = URL.temporaryDirectory.appending(path: "ExampleArtTests-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let art = ExampleArtCache.Art(split: Self.image(.red), original: Self.image(.green), result: Self.image(.blue),
+                                      videoSplit: Self.image(.white), thumbs: [Self.image(.black), Self.image(.gray)])
+        let first = ExampleArtCache(root: root, key: ExampleArtCache.key(version: "1.0", build: "1", maxSide: 1000))
+        #expect(first.load(thumbCount: 2) == nil)
+
+        first.save(art)
+        let loaded = try #require(first.load(thumbCount: 2))
+        #expect(loaded.original.size == CGSize(width: 8, height: 6))
+        #expect(loaded.thumbs.count == 2)
+        // Неполный набор — промах.
+        #expect(first.load(thumbCount: 3) == nil)
+
+        let next = ExampleArtCache(root: root, key: ExampleArtCache.key(version: "1.0", build: "2", maxSide: 1000))
+        #expect(next.key != first.key)
+        #expect(next.load(thumbCount: 2) == nil)
+        next.save(art)
+        #expect(next.load(thumbCount: 2) != nil)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: root.path(percentEncoded: false)) == [next.key])
+    }
+}

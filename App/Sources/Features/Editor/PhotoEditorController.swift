@@ -59,14 +59,21 @@ final class PhotoEditorController: EditorController {
         }.value
     }
 
+    var presetPreviewKey: PresetPreviewKey {
+        PresetPreviewKey(isReady: renderer != nil, analysis: model.edit?.analysis,
+                         autoParams: model.edit?.autoParams ?? Params())
+    }
+
+    var presetPreviewFrame: Int { 0 }
+
     func presetPreviews(_ params: [Params], maxSide: CGFloat) async -> [UIImage?] {
         guard let frame = renderer?.currentFrame() else { return params.map { _ in nil } }
         let original = frame.original
         let analysis = frame.analysis
-        return await Task.detached(priority: .utility) {
-            let small = PresetPreview.scaled(original, maxSide: maxSide)
-            return params.map { PresetPreview.render(Pipeline().apply($0, analysis: analysis, to: small), extent: small.extent) }
-        }.value
+        let small = PresetPreview.scaled(original, maxSide: maxSide)
+        return await PresetPreview.renderAll(count: params.count) { index in
+            PresetPreview.render(Pipeline().apply(params[index], analysis: analysis, to: small), extent: small.extent)
+        }
     }
 
     private func load(fitPixels: CGSize) async {

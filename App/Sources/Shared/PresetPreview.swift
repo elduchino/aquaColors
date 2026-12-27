@@ -17,4 +17,20 @@ enum PresetPreview {
                                                           colorSpace: RenderContext.displayP3) else { return nil }
         return UIImage(cgImage: cg)
     }
+
+    /// Рендер `count` миниатюр в фоне. Отмена вызывающей задачи останавливает его между миниатюрами.
+    static func renderAll(count: Int, _ render: @escaping @Sendable (Int) -> UIImage?) async -> [UIImage?] {
+        let task = Task.detached(priority: .utility) {
+            (0..<count).map { Task.isCancelled ? nil : render($0) }
+        }
+        return await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    }
+}
+
+/// От чего зависят миниатюры пресетов S11, кроме самого кадра: смена значения при открытом листе отменяет
+/// устаревший рендер и строит заново. Значения ползунков сюда не входят — пресет применяется поверх анализа файла.
+struct PresetPreviewKey: Equatable, Sendable {
+    var isReady = false
+    var analysis: Analysis?
+    var autoParams = Params()
 }

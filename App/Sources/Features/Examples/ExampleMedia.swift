@@ -51,7 +51,8 @@ enum ExampleMedia: String, CaseIterable, Sendable {
 }
 
 /// Картинки S17 и онбординга S02 — рендер примеров тем же движком (`Analyzer` + `Pipeline`), без отдельных ассетов.
-/// Считаются один раз за запуск на фоне и держатся в памяти (≈ 1–2 МБ).
+/// Считаются один раз на сборку (дальше читаются из `ExampleArtCache`), за запуск загружаются один раз в фоне и
+/// держатся в памяти (≈ 1–2 МБ).
 @MainActor
 @Observable
 final class ExampleArt {
@@ -71,19 +72,43 @@ final class ExampleArt {
 
     nonisolated static let maxSide: CGFloat = 1000
 
-    func prepare() {
-        guard task == nil else { return }
-        task = Task {
-            if let url = ExampleMedia.photo.url {
-                let art = await Task.detached(priority: .userInitiated) { Self.renderPhoto(url) }.value
-                photoSplit = art.split
-                photoOriginal = art.original
-                photoResult = art.result
-                presetThumbnails = art.thumbs
-            }
-            if let url = ExampleMedia.video.url {
-                videoSplit = await Self.renderVideoFrame(url)
-            }
+    /// Повторный вызов не считает заново. Экран, которому картинка нужна сейчас, поднимает приоритет
+    /// уже идущей фоновой подготовки, дожидаясь её.
+    func prepare(priority: TaskPriority = .userInitiated) {
+        if let task {
+            if priority == .userInitiated { Task(priority: priority) { await task.value } }
+            return
+        }
+        task = Task(priority: priority) { await load(priority: priority) }
+    }
+
+    private func load(priority: TaskPriority) async {
+        let cache = ExampleArtCache.standard
+        let count = StarterPresets.all.count
+        if let art = await Task.detached(priority: priority, operation: { cache.load(thumbCount: count) }).value {
+            photoSplit = art.split
+            photoOriginal = art.original
+            photoResult = art.result
+            presetThumbnails = art.thumbs
+            videoSplit = art.videoSplit
+            return
+        }
+        if let url = ExampleMedia.photo.url {
+            let art = await Task.detached(priority: priority) { Self.renderPhoto(url) }.value
+            photoSplit = art.split
+            photoOriginal = art.original
+            photoResult = art.result
+            presetThumbnails = art.thumbs
+        }
+        if let url = ExampleMedia.video.url {
+            videoSplit = await Self.renderVideoFrame(url, priority: priority)
+        }
+        // В кэш — только полный набор: неудачный рендер не должен запомниться.
+        if let split = photoSplit, let original = photoOriginal, let result = photoResult, let videoSplit,
+           presetThumbnails.count == count {
+            let art = ExampleArtCache.Art(split: split, original: original, result: result, videoSplit: videoSplit,
+                                          thumbs: presetThumbnails)
+            await Task.detached(priority: .utility) { cache.save(art) }.value
         }
     }
 
@@ -117,12 +142,12 @@ final class ExampleArt {
                         result: uiImage(result, extent: image.extent), thumbs: thumbs)
     }
 
-    private static func renderVideoFrame(_ url: URL) async -> UIImage? {
+    private static func renderVideoFrame(_ url: URL, priority: TaskPriority) async -> UIImage? {
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: maxSide, height: maxSide)
         guard let (cgImage, _) = try? await generator.image(at: CMTime(seconds: 3, preferredTimescale: 600)) else { return nil }
-        return await Task.detached(priority: .userInitiated) {
+        return await Task.detached(priority: priority) {
             let image = CIImage(cgImage: cgImage)
             let wand = Analyzer().analyze(image)
             let result = Pipeline().apply(wand.params, analysis: wand.analysis, to: image).cropped(to: image.extent)

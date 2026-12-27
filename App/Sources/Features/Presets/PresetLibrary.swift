@@ -85,7 +85,15 @@ final class PresetLibrary {
     @ObservationIgnored private let pro: ProAccess
     @ObservationIgnored private let now: () -> Date
 
-    init(store: PresetStore, pro: ProAccess, now: @escaping () -> Date = Date.init) {
+    init(store: PresetStore, pro: ProAccess, now: @escaping () -> Date = Date.init,
+         defaults: UserDefaults = .standard) {
+        #if DEBUG
+        // UI-тесты: `-AQUA_RESET_PRESETS 1` — без своих пресетов (оставшиеся после упавшего прогона
+        // занимают лимит Free).
+        if defaults.bool(forKey: "AQUA_RESET_PRESETS") {
+            for preset in store.load() { store.delete(id: preset.id) }
+        }
+        #endif
         self.store = store
         self.pro = pro
         self.now = now
