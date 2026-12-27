@@ -107,6 +107,10 @@ final class VideoEditorController: EditorController {
         let geometry = try await VideoCompositionFactory.Geometry.load(track)
         let frameRate = Double(try await track.load(.nominalFrameRate))
         try Task.checkCancellation()
+        if let violation = VideoLimits.check(duration: duration, width: geometry.displaySize.width,
+                                             height: geometry.displaySize.height) {
+            throw VideoLimitError(violation: violation)
+        }
         displaySize = geometry.displaySize
         // До конца анализа — оригинал (все инструменты нейтральные: пиксель в пиксель).
         state.timeline = .identity

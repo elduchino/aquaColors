@@ -3,7 +3,7 @@ import SwiftUI
 
 /// S11 «Select filter preset» — нижний лист по кнопке Presets: Original (Default), стартовые, свои; текущий отмечен.
 /// Тап применяет пресет сразу и закрывает лист. Add Preset, Cancel. Долгое нажатие на свой — Rename / Duplicate /
-/// Delete (с подтверждением), на стартовый — только Duplicate. Лимит Free — заглушка paywall.
+/// Delete (с подтверждением), на стартовый — только Duplicate. Лимит Free — paywall S17, после покупки действие продолжается.
 struct PresetSheet: View {
     let library: PresetLibrary
     /// Текущий пресет файла; `nil` — Original (Default).
@@ -18,7 +18,7 @@ struct PresetSheet: View {
     @State private var renaming: Preset?
     @State private var renameText = ""
     @State private var deleting: Preset?
-    @State private var paywall: PaywallReason?
+    @State private var paywall: PaywallRequest?
 
     var body: some View {
         NavigationStack {
@@ -55,8 +55,8 @@ struct PresetSheet: View {
                 AddPresetView(library: library, params: currentParams, thumbnail: thumbnail) { preset in
                     // Новый пресет = текущие значения: он и становится текущим.
                     apply(preset)
-                } onPaywall: {
-                    paywall = .presetLimit
+                } onPaywall: { retry in
+                    paywall = library.gateAdd(perform: retry)
                 }
             }
         }
@@ -84,7 +84,7 @@ struct PresetSheet: View {
         } message: { preset in
             Text("preset.delete.message \(preset.name)")
         }
-        .sheet(item: $paywall) { PaywallStubSheet(reason: $0) }
+        .paywallSheet($paywall)
     }
 
     private func row(title: Text, id: String?, identifier: String, action: @escaping () -> Void) -> some View {
@@ -133,19 +133,11 @@ struct PresetSheet: View {
     }
 
     private func addTapped() {
-        if case .paywall(let reason) = library.addDecision {
-            paywall = reason
-        } else {
-            isAdding = true
-        }
+        paywall = library.gateAdd { isAdding = true }
     }
 
     private func duplicate(_ preset: Preset) {
-        do {
-            try library.duplicate(id: preset.id)
-        } catch PresetError.paywall {
-            paywall = .presetLimit
-        } catch {}
+        paywall = library.gateAdd { _ = try? library.duplicate(id: preset.id) }
     }
 }
 
@@ -156,7 +148,8 @@ struct AddPresetView: View {
     let params: Params
     let thumbnail: () async -> UIImage?
     let onSaved: (Preset) -> Void
-    let onPaywall: () -> Void
+    /// Лимит Free: paywall, после покупки — повторить сохранение.
+    let onPaywall: (@escaping @MainActor () -> Void) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -223,7 +216,7 @@ struct AddPresetView: View {
             let preset = try library.add(name: name, params: params)
             onSaved(preset)
         } catch PresetError.paywall {
-            onPaywall()
+            onPaywall { save() }
         } catch {}
     }
 }

@@ -222,6 +222,26 @@ func conceptFishRefined(_ ctx: CGContext, corners: Bool, dark: Bool = false) {
 let concepts: [(String, (CGContext) -> Void)] = CommandLine.arguments.contains("--all")
     ? [("A-mask", conceptMask), ("B-lens", conceptLens), ("C-fish", conceptFish)]
     : [("C-fish", conceptFish), ("C2-corners", { conceptFishRefined($0, corners: true) }), ("C3-clean", { conceptFishRefined($0, corners: false) })]
+if CommandLine.arguments.contains("--launch") {
+    // Launch screen (S01): the icon as a rounded tile with transparent corners, 120 pt at @1x/@2x/@3x.
+    let dir = URL(fileURLWithPath: CommandLine.arguments[CommandLine.arguments.count - 1])
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    let icon = newContext(); conceptFishRefined(icon, corners: true)
+    let image = icon.makeImage()!
+    for scale in [1, 2, 3] {
+        let px = 120 * scale
+        let ctx = CGContext(data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0, space: cs,
+                            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let rect = CGRect(x: 0, y: 0, width: px, height: px)
+        ctx.addPath(CGPath(roundedRect: rect, cornerWidth: CGFloat(px) * 0.2237, cornerHeight: CGFloat(px) * 0.2237, transform: nil))
+        ctx.clip()
+        ctx.interpolationQuality = .high
+        ctx.draw(image, in: rect)
+        let name = scale == 1 ? "LaunchLogo.png" : "LaunchLogo@\(scale)x.png"
+        try! NSBitmapImageRep(cgImage: ctx.makeImage()!).representation(using: .png, properties: [:])!.write(to: dir.appendingPathComponent(name))
+    }
+    print("wrote \(dir.path)"); exit(0)
+}
 if CommandLine.arguments.contains("--final") {
     // App icon: light, dark and tinted (grayscale) 1024 px variants for AppIcon.appiconset.
     let dir = URL(fileURLWithPath: CommandLine.arguments[CommandLine.arguments.count - 1])

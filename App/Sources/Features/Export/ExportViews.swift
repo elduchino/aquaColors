@@ -17,11 +17,15 @@ struct ExportOptionsView: View {
         var isWorking: Bool
         /// Подпись под оценкой (пачка: «for N files»).
         var estimateCaption: String?
+        /// Фото: можно выбрать Edit Existing (настройка S16, D19).
+        var offersEditExisting = false
     }
 
     let content: Content
     @Binding var settings: PhotoExportSettings
     @Binding var resolution: VideoResolution
+    @Binding var videoQuality: VideoQuality
+    var destination: Binding<PhotoSaveMode> = .constant(.saveNew)
     let onSave: () -> Void
     let onShare: () -> Void
     let onCancel: () -> Void
@@ -30,26 +34,41 @@ struct ExportOptionsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("export.destination") {
-                    HStack {
-                        Label(content.destination, systemImage: "plus.square.on.square")
-                        Spacer()
-                        Image(systemName: "checkmark").foregroundStyle(Color.accentColor).fontWeight(.semibold)
+                Section {
+                    if content.offersEditExisting {
+                        destinationRow("settings.save.editExisting", systemImage: "pencil.and.outline", mode: .editExisting,
+                                       identifier: "export.destination.editExisting")
+                        destinationRow(content.destination, systemImage: "plus.square.on.square", mode: .saveNew,
+                                       identifier: "export.destination")
+                    } else {
+                        HStack {
+                            Label(content.destination, systemImage: "plus.square.on.square")
+                            Spacer()
+                            Image(systemName: "checkmark").foregroundStyle(Color.accentColor).fontWeight(.semibold)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isSelected)
+                        .accessibilityIdentifier("export.destination")
                     }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isSelected)
-                    .accessibilityIdentifier("export.destination")
+                } header: {
+                    Text("export.destination")
+                } footer: {
+                    if content.offersEditExisting, destination.wrappedValue == .editExisting {
+                        Text("export.editExisting.footer")
+                    }
                 }
                 if content.hasPhotos {
                     Section {
-                        Picker("export.format", selection: $settings.format) {
-                            ForEach(content.formats) { format in
-                                Text(verbatim: format.title).tag(format)
+                        if !editsOriginal {
+                            Picker("export.format", selection: $settings.format) {
+                                ForEach(content.formats) { format in
+                                    Text(verbatim: format.title).tag(format)
+                                }
                             }
+                            .pickerStyle(.segmented)
+                            .accessibilityIdentifier("export.format")
                         }
-                        .pickerStyle(.segmented)
-                        .accessibilityIdentifier("export.format")
-                        if settings.format.isLossy {
+                        if settings.format.isLossy || editsOriginal {
                             LabeledContent("export.quality") {
                                 Text(verbatim: "\(Int((settings.quality * 100).rounded())) %").monospacedDigit()
                             }
@@ -70,6 +89,13 @@ struct ExportOptionsView: View {
                         }
                         .pickerStyle(.segmented)
                         .accessibilityIdentifier("export.resolution")
+                        Picker("export.videoQuality", selection: $videoQuality) {
+                            ForEach(VideoQuality.allCases) { option in
+                                Text(option.title).tag(option)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("export.videoQuality")
                     } header: {
                         Text("export.video")
                     } footer: {
@@ -145,6 +171,34 @@ struct ExportOptionsView: View {
             }
         }
         .interactiveDismissDisabled(content.isWorking)
+    }
+
+    private var editsOriginal: Bool { content.offersEditExisting && destination.wrappedValue == .editExisting }
+
+    private func destinationRow(_ title: LocalizedStringKey, systemImage: String, mode: PhotoSaveMode, identifier: String) -> some View {
+        Button {
+            destination.wrappedValue = mode
+        } label: {
+            HStack {
+                Label(title, systemImage: systemImage).foregroundStyle(Color.primary)
+                Spacer()
+                if destination.wrappedValue == mode {
+                    Image(systemName: "checkmark").foregroundStyle(Color.accentColor).fontWeight(.semibold)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(destination.wrappedValue == mode ? .isSelected : [])
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+extension VideoQuality {
+    var title: LocalizedStringKey {
+        switch self {
+        case .high: "settings.videoQuality.high"
+        case .medium: "settings.videoQuality.medium"
+        }
     }
 }
 
@@ -354,19 +408,28 @@ struct ExportFlowModifier: ViewModifier {
                                        formats: coordinator.photoFormats, resolutions: coordinator.resolutions,
                                        estimate: coordinator.estimateText, isHDR: coordinator.videoFacts?.isHDR ?? false,
                                        isFree: coordinator.isFree, watermarkPreview: coordinator.watermarkPreview,
-                                       isWorking: coordinator.isWorking),
+                                       isWorking: coordinator.isWorking, offersEditExisting: coordinator.offersEditExisting),
                         settings: $coordinator.photoSettings, resolution: $coordinator.resolution,
+                        videoQuality: $coordinator.videoQuality, destination: $coordinator.destination,
                         onSave: coordinator.save, onShare: coordinator.share,
                         onCancel: { coordinator.sheet = nil },
                         onRemoveWatermark: coordinator.showWatermarkPaywall)
                     .presentationDetents([.large])
-                    .sheet(item: $coordinator.paywall) { PaywallStubSheet(reason: $0) }
+                    .paywallSheet($coordinator.paywall)
+                    .alert("export.editExisting.confirm.title", isPresented: $coordinator.confirmsEditExisting) {
+                        Button("export.editExisting.confirm.replace") { coordinator.confirmEditExisting() }
+                            .accessibilityIdentifier("export.editExisting.confirm")
+                        Button("common.cancel", role: .cancel) {}
+                    } message: {
+                        Text("export.editExisting.confirm.message")
+                    }
                 case .done:
                     ExportDoneView(thumbnail: coordinator.thumbnail,
-                                   headline: "export.done.saved", isFree: coordinator.isFree, canShare: true,
+                                   headline: coordinator.replacedOriginal ? "export.done.originalUpdated" : "export.done.saved",
+                                   isFree: coordinator.isFree, canShare: true,
                                    onShare: coordinator.shareSaved, onEditAnother: coordinator.editAnother,
                                    onDone: { coordinator.sheet = nil }, onRemoveWatermark: coordinator.showWatermarkPaywall)
-                    .sheet(item: $coordinator.paywall) { PaywallStubSheet(reason: $0) }
+                    .paywallSheet($coordinator.paywall)
                 case .failure:
                     ExportFailureView(failure: coordinator.failure ?? .other(""), onRetry: coordinator.retry,
                                       onCancel: { coordinator.sheet = nil })
@@ -379,7 +442,7 @@ struct ExportFlowModifier: ViewModifier {
                 ExportProgressView(title: "export.progress.video", progress: coordinator.progress,
                                    fileName: coordinator.fileName, onCancel: coordinator.cancelExport)
             }
-            .sheet(item: Binding(get: { coordinator.sheet == nil ? coordinator.paywall : nil },
-                                 set: { coordinator.paywall = $0 })) { PaywallStubSheet(reason: $0) }
+            .paywallSheet(Binding(get: { coordinator.sheet == nil ? coordinator.paywall : nil },
+                                  set: { coordinator.paywall = $0 }))
     }
 }

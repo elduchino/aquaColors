@@ -82,9 +82,11 @@ struct BatchScreen: View {
     @State private var sheet: Sheet?
     @State private var pending: Sheet?
     @State private var showsProgress = false
-    @State private var settings = PhotoExportSettings()
-    @State private var resolution: VideoResolution = .original
-    @State private var paywall: PaywallReason?
+    // Значения S13 по умолчанию — из настроек S16. В пачке — только Save New (D19).
+    @State private var settings = AppSettings.shared.photoExportSettings
+    @State private var resolution = AppSettings.shared.videoResolution
+    @State private var videoQuality = AppSettings.shared.videoQuality
+    @State private var paywall: PaywallRequest?
     @State private var confirmsCancel = false
 
     enum Sheet: String, Identifiable {
@@ -215,29 +217,29 @@ struct BatchScreen: View {
 
     private var optionsSheet: some View {
         let job = job
-        let estimate = job.map { FileSizeText.approximate($0.estimatedBytes(settings: settings, resolution: resolution)) }
+        let estimate = job.map { FileSizeText.approximate($0.estimatedBytes(settings: settings, resolution: resolution, videoQuality: videoQuality)) }
         let count = job?.items.filter { $0.status == .done }.count ?? 0
         let maxShortSide = job?.items.compactMap { $0.video?.shortSide }.max() ?? 0
         return ExportOptionsView(
             content: .init(hasPhotos: job?.hasPhotos ?? false, hasVideos: job?.hasVideos ?? false,
                            destination: "export.destination.mixed", formats: PhotoExportFormat.available,
                            resolutions: VideoResolution.options(shortSide: maxShortSide), estimate: estimate,
-                           isHDR: false, isFree: !pro.isPro, watermarkPreview: nil, isWorking: false,
+                           isHDR: job?.items.contains { $0.video?.isHDR == true } ?? false, isFree: !pro.isPro, watermarkPreview: nil, isWorking: false,
                            estimateCaption: String(localized: "batch.estimate.caption \(count)")),
-            settings: $settings, resolution: $resolution,
+            settings: $settings, resolution: $resolution, videoQuality: $videoQuality,
             onSave: {
-                center.beginExport(settings: settings, resolution: resolution)
+                center.beginExport(settings: settings, resolution: resolution, videoQuality: videoQuality)
                 sheet = nil
             },
             onShare: {
                 // Пачка: Share — после сохранения, на S14 (файлы те же).
-                center.beginExport(settings: settings, resolution: resolution)
+                center.beginExport(settings: settings, resolution: resolution, videoQuality: videoQuality)
                 sheet = nil
             },
             onCancel: { sheet = nil },
-            onRemoveWatermark: { paywall = .watermark })
+            onRemoveWatermark: { paywall = pro.gate(.removeWatermark) {} })
         .presentationDetents([.large])
-        .sheet(item: $paywall) { PaywallStubSheet(reason: $0) }
+        .paywallSheet($paywall)
     }
 
     private var doneSheet: some View {
@@ -257,8 +259,8 @@ struct BatchScreen: View {
                               onShare: { sheet = nil; pending = .share },
                               onEditAnother: { sheet = nil; dismiss() },
                               onDone: { sheet = nil; dismiss() },
-                              onRemoveWatermark: { paywall = .watermark })
-        .sheet(item: $paywall) { PaywallStubSheet(reason: $0) }
+                              onRemoveWatermark: { paywall = pro.gate(.removeWatermark) {} })
+        .paywallSheet($paywall)
     }
 
     /// Листы по фазе: после анализа — S13 сам, экспорт — полноэкранный прогресс, конец — S14.

@@ -337,6 +337,18 @@
         }
       }
     },
+    "batch.reason.videoLimit": {
+      "comment": "Batch skip reason: video limit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "over 10 min or 4K"
+          }
+        }
+      }
+    },
     "batch.recover.discard": {
       "comment": "Alert button.",
       "extractionState": "manual",
@@ -537,6 +549,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancel"
+          }
+        }
+      }
+    },
+    "common.close": {
+      "comment": "Close button (xmark) accessibility label.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "common.retry": {
+      "comment": "Retry after an error.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
           }
         }
       }
@@ -1093,6 +1129,18 @@
         }
       }
     },
+    "example.banner": {
+      "comment": "Banner over an example in the editor (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example — your photos will look even better"
+          }
+        }
+      }
+    },
     "export.destination": {
       "comment": "S13 section header: where the result goes.",
       "extractionState": "manual",
@@ -1101,6 +1149,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save to Photos"
+          }
+        }
+      }
+    },
+    "export.destination.editExisting": {
+      "comment": "S13 destination.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Existing Photo"
           }
         }
       }
@@ -1165,6 +1225,18 @@
         }
       }
     },
+    "export.done.originalUpdated": {
+      "comment": "S14 headline after Edit Existing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original updated in Photos"
+          }
+        }
+      }
+    },
     "export.done.saved": {
       "comment": "S14 headline.",
       "extractionState": "manual",
@@ -1185,6 +1257,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Before and after"
+          }
+        }
+      }
+    },
+    "export.editExisting.confirm.message": {
+      "comment": "Edit Existing confirmation.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The corrected photo replaces the original in Photos. You can undo this in Photos with Revert."
+          }
+        }
+      }
+    },
+    "export.editExisting.confirm.replace": {
+      "comment": "Edit Existing confirm button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change Original"
+          }
+        }
+      }
+    },
+    "export.editExisting.confirm.title": {
+      "comment": "Edit Existing confirmation (D19).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change the original photo?"
+          }
+        }
+      }
+    },
+    "export.editExisting.footer": {
+      "comment": "S13 footer for Edit Existing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original in Photos is replaced with the corrected version (JPEG). You can undo it in Photos with Revert."
           }
         }
       }
@@ -1333,6 +1453,30 @@
         }
       }
     },
+    "export.failure.videoLimit.message": {
+      "comment": "Video over the MVP limit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos up to 10 minutes and up to 4K are supported."
+          }
+        }
+      }
+    },
+    "export.failure.videoLimit.title": {
+      "comment": "Video over the MVP limit.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video is too long or too large"
+          }
+        }
+      }
+    },
     "export.format": {
       "comment": "S13 photo format picker label.",
       "extractionState": "manual",
@@ -1352,7 +1496,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "HDR video is saved as SDR (Rec. 709)."
+            "value": "HDR video will be converted to SDR (Rec.709)"
           }
         }
       }
@@ -1424,7 +1568,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quality can be changed in Settings in a later build."
+            "value": "The default quality is set in Settings."
           }
         }
       }
@@ -1557,6 +1701,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Video"
+          }
+        }
+      }
+    },
+    "export.videoQuality": {
+      "comment": "S13 video quality picker.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quality"
           }
         }
       }
@@ -1837,6 +1993,18 @@
         }
       }
     },
+    "gallery.tryExample": {
+      "comment": "Gallery empty state: open the example photo (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try an example"
+          }
+        }
+      }
+    },
     "header.export": {
       "comment": "Header download icon: export (inactive in the gallery).",
       "extractionState": "manual",
@@ -1850,7 +2018,7 @@
       }
     },
     "header.help": {
-      "comment": "Header icon «?» (stub until stage 6).",
+      "comment": "Header icon «?»: gallery — side menu S15, editor — Help S18 (D18).",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1862,13 +2030,505 @@
       }
     },
     "header.settings": {
-      "comment": "Header gear icon (stub until stage 6).",
+      "comment": "Header gear icon: Settings S16.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
+          }
+        }
+      }
+    },
+    "help.contact": {
+      "comment": "S18 button (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact Support"
+          }
+        }
+      }
+    },
+    "help.contact.footer %@": {
+      "comment": "S18 footer with the support address.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support: %@. The email includes the app version, device model and iOS version — no photos or videos."
+          }
+        }
+      }
+    },
+    "help.flicker.body": {
+      "comment": "S18 answer: manual tweak and Deep Blue (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each scene of a video gets its own smooth correction. If the colors still drift when the light changes, lower Color Correction a little or try the Deep Blue preset — a steadier base makes scene changes less visible."
+          }
+        }
+      }
+    },
+    "help.flicker.title": {
+      "comment": "S18 topic (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why is my video flickering colors?"
+          }
+        }
+      }
+    },
+    "help.howItWorks.body": {
+      "comment": "S18 answer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water absorbs red light first, so underwater shots turn blue or green. Magic Wand measures the haze and the color cast of each photo or video scene, brings back the missing red and balances the colors — all on your device. Color Correction sets the strength; the other tools fine-tune the result."
+          }
+        }
+      }
+    },
+    "help.howItWorks.title": {
+      "comment": "S18 topic (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How color correction works"
+          }
+        }
+      }
+    },
+    "help.mail.subject %@": {
+      "comment": "Support email subject.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ support"
+          }
+        }
+      }
+    },
+    "help.raw.body": {
+      "comment": "S18 answer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAW keeps more color and highlight detail, so heavy corrections look cleaner, but the files are larger and slower to open. JPEG is faster and fine for most photos. Choose which one opens for RAW + JPEG pairs in Settings → Photo Loading Options."
+          }
+        }
+      }
+    },
+    "help.raw.title": {
+      "comment": "S18 topic (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAW or JPEG - what to choose"
+          }
+        }
+      }
+    },
+    "help.restore.body": {
+      "comment": "S18 answer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro is linked to your App Store account, not to an app account. On a new device, sign in with the same Apple Account and tap Restore purchases in Settings or on the Get Pro screen."
+          }
+        }
+      }
+    },
+    "help.restore.title": {
+      "comment": "S18 topic (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to restore Pro"
+          }
+        }
+      }
+    },
+    "help.showOnboarding": {
+      "comment": "S18 button (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show onboarding again"
+          }
+        }
+      }
+    },
+    "help.title": {
+      "comment": "S18 title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help"
+          }
+        }
+      }
+    },
+    "help.watermark.body": {
+      "comment": "S18 answer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The free version adds a small app name in the corner of exported photos. Pro removes it and also unlocks video export, unlimited presets and batches of up to 30 files."
+          }
+        }
+      }
+    },
+    "help.watermark.title": {
+      "comment": "S18 topic (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why is there a watermark (Free)"
+          }
+        }
+      }
+    },
+    "menu.examplePhoto": {
+      "comment": "S15 item (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example Photo"
+          }
+        }
+      }
+    },
+    "menu.exampleVideo": {
+      "comment": "S15 item (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example Video"
+          }
+        }
+      }
+    },
+    "menu.getPro": {
+      "comment": "S15 / S16: open the paywall (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Pro"
+          }
+        }
+      }
+    },
+    "menu.privacy": {
+      "comment": "S15 / S16 item (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        }
+      }
+    },
+    "menu.proActive": {
+      "comment": "S15 / S16 for Pro users (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro active"
+          }
+        }
+      }
+    },
+    "menu.support": {
+      "comment": "S15 / S16 item (spec): opens Help.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support"
+          }
+        }
+      }
+    },
+    "menu.terms": {
+      "comment": "S15 / S16 item (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms & Conditions"
+          }
+        }
+      }
+    },
+    "onboarding.1.text": {
+      "comment": "S02 slide 1 text (spec, verbatim).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One tap turns dull blue-green underwater photos and videos into natural, vivid colors."
+          }
+        }
+      }
+    },
+    "onboarding.1.title": {
+      "comment": "S02 slide 1 title (spec, verbatim).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring back the real colors"
+          }
+        }
+      }
+    },
+    "onboarding.2.text": {
+      "comment": "S02 slide 2 text (spec, verbatim).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play your video split in half and compare the original with the correction in real time."
+          }
+        }
+      }
+    },
+    "onboarding.2.title": {
+      "comment": "S02 slide 2 title (spec, verbatim).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See before and after"
+          }
+        }
+      }
+    },
+    "onboarding.3.text": {
+      "comment": "S02 slide 3 text (spec, verbatim).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shallow, deep or green water: pick a look, tune it with one slider, save your own."
+          }
+        }
+      }
+    },
+    "onboarding.3.title": {
+      "comment": "S02 slide 3 title (spec, verbatim).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presets for every water"
+          }
+        }
+      }
+    },
+    "onboarding.continue": {
+      "comment": "S02 continue button.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "onboarding.page %lld %lld": {
+      "comment": "S02 page dots, VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "onboarding.skip": {
+      "comment": "S02 skip link.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "paywall.benefit.batch": {
+      "comment": "S17 benefit (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batch up to 30"
+          }
+        }
+      }
+    },
+    "paywall.benefit.presets": {
+      "comment": "S17 benefit (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited presets"
+          }
+        }
+      }
+    },
+    "paywall.benefit.video": {
+      "comment": "S17 benefit (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited video export"
+          }
+        }
+      }
+    },
+    "paywall.benefit.watermark": {
+      "comment": "S17 benefit (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No watermark"
+          }
+        }
+      }
+    },
+    "paywall.continue": {
+      "comment": "S17 buy button; also closes the «You are Pro» screen.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "paywall.image": {
+      "comment": "S17 split picture, VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example photo before and after correction"
+          }
+        }
+      }
+    },
+    "paywall.pending": {
+      "comment": "Ask to Buy / pending purchase.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your purchase is waiting for approval. Pro unlocks automatically as soon as it is approved."
+          }
+        }
+      }
+    },
+    "paywall.plan.lifetime": {
+      "comment": "S17 plan card title.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifetime"
+          }
+        }
+      }
+    },
+    "paywall.plan.oneTime": {
+      "comment": "S17 plan card subtitle: no subscription.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase"
+          }
+        }
+      }
+    },
+    "paywall.privacy": {
+      "comment": "S17 link to Privacy Policy.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
           }
         }
       }
@@ -1933,26 +2593,86 @@
         }
       }
     },
-    "paywall.stub": {
-      "comment": "Paywall stub text until stage 6.",
+    "paywall.restore": {
+      "comment": "Restore Purchases (spec text).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pro is coming in a later build."
+            "value": "Restore purchases"
+          }
+        }
+      }
+    },
+    "paywall.restore.nothing": {
+      "comment": "Restore found nothing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No previous purchase was found for this App Store account."
+          }
+        }
+      }
+    },
+    "paywall.success.message": {
+      "comment": "Purchase succeeded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you! The watermark and all limits are gone."
+          }
+        }
+      }
+    },
+    "paywall.success.title": {
+      "comment": "Purchase succeeded (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You are Pro"
+          }
+        }
+      }
+    },
+    "paywall.terms": {
+      "comment": "S17 link to Terms (Apple EULA).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms"
           }
         }
       }
     },
     "paywall.title": {
-      "comment": "Paywall stub title (S17 until stage 6).",
+      "comment": "S17 / S04 title (spec).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock Pro"
+            "value": "Get Pro"
+          }
+        }
+      }
+    },
+    "paywall.unavailable": {
+      "comment": "Product failed to load.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't load the price. Check your internet connection and try again."
           }
         }
       }
@@ -2197,50 +2917,422 @@
         }
       }
     },
-    "stub.help": {
-      "comment": "Stub sheet title.",
+    "settings.about": {
+      "comment": "S16 section.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Help"
+            "value": "About"
           }
         }
       }
     },
-    "stub.message": {
-      "comment": "Stub sheet text for features of later stages.",
+    "settings.appearance": {
+      "comment": "S16 section (spec).",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coming in a later build."
+            "value": "Appearance"
           }
         }
       }
     },
-    "stub.ok": {
-      "comment": "Close the stub sheet.",
+    "settings.appearance.dark": {
+      "comment": "S16 appearance.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OK"
+            "value": "Dark"
           }
         }
       }
     },
-    "stub.settings": {
-      "comment": "Stub sheet title.",
+    "settings.appearance.light": {
+      "comment": "S16 appearance.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "settings.appearance.system": {
+      "comment": "S16 (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow System"
+          }
+        }
+      }
+    },
+    "settings.loading": {
+      "comment": "S16 section (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo Loading Options"
+          }
+        }
+      }
+    },
+    "settings.loading.footer": {
+      "comment": "S16 footer (spec, verbatim).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When both a RAW and JPEG photo are available, choose whether to load the Raw or JPEG Photo."
+          }
+        }
+      }
+    },
+    "settings.loading.jpeg": {
+      "comment": "S16 (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load JPEG photo"
+          }
+        }
+      }
+    },
+    "settings.loading.raw": {
+      "comment": "S16 (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Load RAW photo"
+          }
+        }
+      }
+    },
+    "settings.photoQuality": {
+      "comment": "S16 (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo Quality"
+          }
+        }
+      }
+    },
+    "settings.photoQuality.footer": {
+      "comment": "S16 quality footer.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used for JPEG and HEIF. Default 0.90."
+          }
+        }
+      }
+    },
+    "settings.photoType": {
+      "comment": "S16 (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo Type"
+          }
+        }
+      }
+    },
+    "settings.purchases": {
+      "comment": "S16 section (no account, D8).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases"
+          }
+        }
+      }
+    },
+    "settings.restore.done": {
+      "comment": "Restore succeeded.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro restored."
+          }
+        }
+      }
+    },
+    "settings.restore.failed": {
+      "comment": "Restore failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't restore purchases. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "settings.save": {
+      "comment": "S16 section (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo Save Options"
+          }
+        }
+      }
+    },
+    "settings.save.editExisting": {
+      "comment": "S16 / S13 (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Existing Photo"
+          }
+        }
+      }
+    },
+    "settings.save.footer": {
+      "comment": "S16 save footer (D19).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Existing Photo changes the original in Photos; you can undo it there with Revert. Videos and batches are always saved as new copies."
+          }
+        }
+      }
+    },
+    "settings.save.saveNew": {
+      "comment": "S16 (spec).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save New Photo"
+          }
+        }
+      }
+    },
+    "settings.title": {
+      "comment": "S16 title.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
+          }
+        }
+      }
+    },
+    "settings.version": {
+      "comment": "S16 about: version and build.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        }
+      }
+    },
+    "settings.video": {
+      "comment": "S16 section.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video Save Options"
+          }
+        }
+      }
+    },
+    "settings.videoQuality": {
+      "comment": "S16 video quality.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quality"
+          }
+        }
+      }
+    },
+    "settings.videoQuality.high": {
+      "comment": "Video quality: source bitrate.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High"
+          }
+        }
+      }
+    },
+    "settings.videoQuality.medium": {
+      "comment": "Video quality: 60% of source bitrate.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
+          }
+        }
+      }
+    },
+    "settings.videoResolution": {
+      "comment": "S16 video resolution.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolution"
+          }
+        }
+      }
+    },
+    "settings.watermark": {
+      "comment": "S16 section (Pro).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark"
+          }
+        }
+      }
+    },
+    "settings.watermark.appName": {
+      "comment": "S16 watermark: app name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App name"
+          }
+        }
+      }
+    },
+    "settings.watermark.off": {
+      "comment": "S16 watermark off.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "settings.watermark.pro": {
+      "comment": "S16 watermark for Free users: opens the paywall.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watermark options are available with Pro"
+          }
+        }
+      }
+    },
+    "store.error.generic": {
+      "comment": "Purchase error: other.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase couldn't be completed. Please try again."
+          }
+        }
+      }
+    },
+    "store.error.network": {
+      "comment": "Purchase error: offline.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No internet connection. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "store.error.notAllowed": {
+      "comment": "Purchase error: purchases restricted.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchases are turned off on this device (Screen Time)."
+          }
+        }
+      }
+    },
+    "store.error.unavailable": {
+      "comment": "Purchase error: not in storefront.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro isn't available in your App Store region right now."
+          }
+        }
+      }
+    },
+    "store.error.unverified": {
+      "comment": "Purchase error: unverified transaction.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn't verify this purchase. Please try again."
           }
         }
       }
@@ -2421,6 +3513,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ EV"
+          }
+        }
+      }
+    },
+    "video.limit.tooLarge": {
+      "comment": "Video editor: larger than 4K (spec section 14).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This video is larger than 4K. Videos up to 4K are supported."
+          }
+        }
+      }
+    },
+    "video.limit.tooLong": {
+      "comment": "Video editor: too long (spec section 14).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This video is longer than 10 minutes. Videos up to 10 minutes are supported."
           }
         }
       }

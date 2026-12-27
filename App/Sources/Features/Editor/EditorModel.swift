@@ -359,6 +359,13 @@ final class EditorModel {
         save()
     }
 
+    /// Edit Existing (D19): правки записаны в оригинал. Сессия удаляется — следующее открытие начнётся
+    /// с Magic Wand по новой версии (иначе коррекция легла бы второй раз); выход без вопроса D12.
+    func originalReplaced() {
+        store.delete(assetID: assetID)
+        savedEdit = edit
+    }
+
     /// Уход в фон или закрытие приложения: несохранённые правки сохраняются.
     func autosave() {
         if hasUnsavedChanges, !isClosed { save() }

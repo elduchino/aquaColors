@@ -45,7 +45,8 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
     @ViewBuilder let canvas: () -> Canvas
     @ViewBuilder let panel: () -> Panel
 
-    @State private var stub: StubFeature?
+    @State private var showsHelp = false
+    @State private var showsSettings = false
     @State private var showsPresets = false
     @State private var export: ExportCoordinator
     @State private var exposureInput: String?
@@ -67,6 +68,7 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
             payload: { [weak controller] in controller?.exportPayload() },
             thumbnail: { [weak controller] in await controller?.splitThumbnail(maxSide: 900) },
             onSaved: { [weak model] in model?.exportSaved() },
+            onOriginalReplaced: { [weak model] in model?.originalReplaced() },
             onEditAnother: { [weak model] in model?.leaveTapped() }))
     }
 
@@ -78,10 +80,11 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
                 .init(systemImage: "square.grid.3x3", label: "editor.backToGallery", identifier: "editor.back") {
                     model.leaveTapped()
                 },
-            ]) { stub = $0 }
+            ], onHelp: { showsHelp = true }, onSettings: { showsSettings = true })
             ZStack {
                 canvas()
                 overlay
+                if ExampleMedia.isExample(model.assetID) { exampleBanner }
             }
             panel()
             if model.phase == .ready {
@@ -95,7 +98,8 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
         .background(Color.black)
         .environment(\.colorScheme, .dark)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $stub) { StubSheet(feature: $0) }
+        .sheet(isPresented: $showsHelp) { HelpView() }
+        .sheet(isPresented: $showsSettings) { SettingsView() }
         .modifier(ExportFlowModifier(coordinator: export))
         .sheet(isPresented: $showsPresets) {
             PresetSheet(library: presets, currentID: model.presetID, currentParams: model.params,
@@ -136,6 +140,22 @@ struct EditorScaffold<Controller: EditorController, Canvas: View, Panel: View>: 
     }
 
     // MARK: Поверх кадра
+
+    /// Пример (S15, «Try an example»): плашка над кадром.
+    private var exampleBanner: some View {
+        VStack {
+            Text("example.banner")
+                .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(.black.opacity(0.6), in: Capsule())
+                .foregroundStyle(.white)
+                .padding(.top, model.showsOriginal ? 40 : 10)
+                .accessibilityIdentifier("example.banner")
+            Spacer()
+        }
+        .allowsHitTesting(false)
+    }
 
     @ViewBuilder
     private var overlay: some View {

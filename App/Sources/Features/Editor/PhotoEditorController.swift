@@ -62,7 +62,7 @@ final class PhotoEditorController: EditorController {
     private func load(fitPixels: CGSize) async {
         let started = Date()
         do {
-            let photo = try await PhotoLoader.load(assetID: model.assetID)
+            let photo = try await PhotoLoader.load(assetID: model.assetID, preference: AppSettings.shared.rawPreference)
             let renderer = PhotoRenderer(photo: photo)
             await Task.detached(priority: .userInitiated) { renderer.preparePreview(fitPixels: fitPixels) }.value
             self.renderer = renderer

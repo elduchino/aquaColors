@@ -20,9 +20,14 @@ struct VideoEditorScreen: View {
         .onAppear {
             if controller == nil {
                 controller = VideoEditorController(
-                    model: EditorModel(assetID: assetID, store: SwiftDataSessionStore(context: modelContext)))
+                    model: EditorModel(assetID: assetID, store: Self.sessionStore(assetID: assetID, context: modelContext)))
             }
         }
+    }
+
+    /// Сессия примера — только в памяти (в базе и медиатеке её нет).
+    private static func sessionStore(assetID: String, context: ModelContext) -> EditSessionStore {
+        ExampleMedia.isExample(assetID) ? InMemorySessionStore() : SwiftDataSessionStore(context: context)
     }
 }
 
@@ -74,7 +79,8 @@ struct VideoEditorView: View {
                         .accessibilityIdentifier("video.preview1080")
                 }
             }
-            .overlay(alignment: .bottomTrailing) {
+            // Слева снизу: справа снизу — знак Free (этап 6), кнопка закрывала бы его.
+            .overlay(alignment: .bottomLeading) {
                 Button {
                     controller.toggleMute()
                 } label: {

@@ -11,6 +11,8 @@ final class SmokeUITests: XCTestCase {
     @MainActor
     private func launchToGallery() throws -> XCUIApplication {
         let app = XCUIApplication()
+        // Этап 6: без онбординга S02 и мягкого paywall S04.
+        app.launchArguments += ["-AQUA_SKIP_ONBOARDING", "1", "-AQUA_FAKE_STORE", "1", "-AQUA_RESET_SETTINGS", "1"]
         app.launch()
         // Если доступ не выдан заранее — S03 и системный диалог.
         if app.buttons["access.allow"].waitForExistence(timeout: 2) {

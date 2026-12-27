@@ -25,6 +25,10 @@ enum VideoAssetLoader {
     }
 
     static func load(assetID: String, progress: @escaping @Sendable (Double) -> Void) async throws -> Loaded {
+        if let example = ExampleMedia(assetID: assetID) {
+            guard let url = example.url else { throw VideoLoadError.notFound }
+            return Loaded(asset: AVURLAsset(url: url), modified: example.modified)
+        }
         guard let phAsset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject,
               phAsset.mediaType == .video else { throw VideoLoadError.notFound }
         let modified = phAsset.modificationDate

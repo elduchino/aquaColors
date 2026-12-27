@@ -31,11 +31,17 @@ xcodegen generate
 swift test --package-path Packages/AquaEngine
 ```
 
-Тесты движка и приложения на симуляторе (схема включает `DiveColorCorrectorTests` — Swift Testing, модели галереи, редактора, панели видео, авто-1080p, кэша анализа , пресетов, экспорта и пачки — и `DiveColorCorrectorUITests` — 4 сценария XCUITest этапов 3–4 + замер памяти по флагу и 3 сценария этапа 5 (`Stage5UITests`: экспорт фото, пачка из 3 фото, пресеты); UI-тестам нужны доступ к фото, хотя бы 3 фото и одно видео в медиатеке (`tools/sim-videos.swift`): `xcrun simctl privacy booted grant photos com.alfapine.divecolorcorrector`):
+Тесты движка и приложения на симуляторе (схема включает `DiveColorCorrectorTests` — Swift Testing, модели галереи, редактора, панели видео, авто-1080p, кэша анализа, пресетов, экспорта, пачки, StoreKit (`SKTestSession`), первого запуска и настроек — и `DiveColorCorrectorUITests` — 4 сценария XCUITest этапов 3–4 + замер памяти по флагу, 3 сценария этапа 5 (`Stage5UITests`: экспорт фото, пачка из 3 фото, пресеты) и 3 сценария этапа 6 (`Stage6UITests`: первый запуск S02 → S04 → галерея, меню → пример → S18 и S16, экспорт видео у Free → S17 → покупка → S13); UI-тестам нужны доступ к фото, хотя бы 3 фото и одно видео в медиатеке (`tools/sim-videos.swift`): `xcrun simctl privacy booted grant photos com.alfapine.divecolorcorrector`):
 
 ```bash
 xcodebuild -project DiveColorCorrector.xcodeproj -scheme DiveColorCorrector -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build/DerivedData test
 ```
+
+**Порядок прогонов (решение владельца 2026-12-10)** — сборка и тесты на M1 Air медленные:
+- в середине этапа — только нужные тесты: `-only-testing:<Таргет>[/<Набор>]` и `-collect-test-diagnostics never` (иначе после тестов xcodebuild до ~10 мин собирает `simctl diagnose`);
+- полный `xcodebuild … test` — один раз, в конце этапа;
+- проверка после агента — `swift test` движка и юнит-тесты приложения (`-only-testing:DiveColorCorrectorTests -collect-test-diagnostics never`), UI-тесты агент уже прогнал в конце этапа;
+- механические части (тексты, мелкие правки, документы) — агенту на Sonnet, сложные — на Opus.
 
 Сборка приложения:
 
@@ -49,9 +55,9 @@ xcodebuild -project DiveColorCorrector.xcodeproj -scheme DiveColorCorrector -des
 
 Замеры: запуск с `SIMCTL_CHILD_AQUA_TIMING=1 xcrun simctl launch …` печатает отметки `[timing]`; холодный старт, Magic Wand, анализ видео, решение авто-1080p и память (`footprint` при открытии и закрытии редактора видео) пишутся и в журнал: `xcrun simctl spawn booted log show --last 10m --info --predicate 'subsystem == "com.alfapine.divecolorcorrector"'`, ползунок → кадр — уровень debug (`log stream --level debug`). Память при открытии и закрытии 10 роликов: `TEST_RUNNER_AQUA_MEMORY_TEST=1 xcodebuild … test -only-testing:DiveColorCorrectorUITests/SmokeUITests/testVideoOpenCloseMemory`, затем строки `footprint` из журнала.
 
-Корень — `RootView`: S03, пока доступ `notDetermined`, иначе галерея S06 в `NavigationStack`; фото открывает редактор S08, видео — редактор S09; «Correct N items» — пачка S12.
+Корень — `RootView` по `LaunchFlow.step`: онбординг S02 (один раз) → S03, пока доступ `notDetermined` → мягкий paywall S04 (один раз, не у Pro) → галерея S06 в `NavigationStack`; фото открывает редактор S08, видео — редактор S09; «Correct N items» — пачка S12.
 
-Pro для отладки (только Debug-сборка): `xcrun simctl launch booted com.alfapine.divecolorcorrector -AQUA_PRO 1` (или `SIMCTL_CHILD_AQUA_PRO=1`), по умолчанию Free. Журнал пачки и экспорта — категории `batch` и `export` (footprint после каждого файла, время экспорта фото и видео).
+Pro для отладки (только Debug-сборка): `xcrun simctl launch booted com.alfapine.divecolorcorrector -AQUA_PRO 1` (или `SIMCTL_CHILD_AQUA_PRO=1`), по умолчанию Free. Первый запуск (Debug): `-AQUA_RESET_ONBOARDING 1` — снова S02 и S04, `-AQUA_SKIP_ONBOARDING 1` — без них (UI-тесты этапов 3–5 запускаются с ним); `-AQUA_RESET_SETTINGS 1` — настройки S16 по умолчанию (все UI-тесты: иначе Edit Existing, оставленный ручной проверкой, ломает сценарии экспорта). StoreKit: запуск из Xcode берёт `App/StoreKit/Products.storekit` из схемы (Run); через `simctl launch` конфигурации нет и приложение идёт в настоящий App Store (на симуляторе возможен системный вход в Apple Account — **данные не вводить, Cancel**). Поэтому при запуске через `simctl` и в UI-тестах — подделка магазина (только Debug) `-AQUA_FAKE_STORE <режим>`: `1` — покупка проходит, `cancel`, `pending`, `fail`, `noprice` (Retry); цена подделки — «$0.00 (fake store)». Журнал пачки и экспорта — категории `batch` и `export` (footprint после каждого файла, время экспорта фото и видео).
 
 Реальное устройство — iPhone 12 владельца (кабель, Developer Mode), Team ID `255X9YSB52`, bundle `com.alfapine.divecolorcorrector`.
 
@@ -65,7 +71,11 @@ App/Sources/             SwiftUI-приложение: RootView, Shared/ (AppInf
                          Features/Editor (общий каркас S08/S09 + S10, EditorModel, сессии, редактор фото),
                          Features/VideoEditor (S09: контроллер, панель видео, холст, DirectPreview, кэш анализа, авто-1080p),
                          Features/Presets (S11), Features/Export (S13/S14, ошибки, сохранение), Features/Batch (S12),
-                         Shared/ProAccess (Free / Pro), Shared/SplitThumbnail
+                         Shared/ProAccess (Free / Pro), Shared/SplitThumbnail, Features/Purchase (StoreKit, S17/S04),
+                         Features/Onboarding (S02, LaunchFlow), Features/Examples, Features/Menu (S15), Features/Settings (S16),
+                         Features/Help (S18)
+App/StoreKit/Products.storekit  локальная конфигурация StoreKit (Run в схеме, SKTestSession в юнит-тестах)
+App/Resources/Examples/  пример фото и видео (кадры владельца)
 App/Tests/Unit, App/Tests/UI  тесты приложения (Swift Testing, XCUITest)
 App/Resources/           Localizable.xcstrings, PrivacyInfo.xcprivacy
 Packages/AquaEngine/     движок без UI и его тесты (+ AquaEngineTestSupport: синтетика, ΔE2000; AquaVideo: видео)
@@ -89,16 +99,31 @@ docs/                    план, ТЗ, название, брифы этапо
 - **Панель видео** — `VideoTransport` (без AVFoundation, протокол `PlayerControl`, тестируется с заглушкой): Play / Pause, время слева, справа длительность или остаток (тап), перемотка с паузой и возвратом прежнего состояния, конец ролика → начало и пауза, VoiceOver: «0:05 of 0:13», adjustable ±5 с. Mute — в углу кадра, на сессию редактора; `AVAudioSession` `.playback`.
 - **Кэш анализа** — `TimelineCache`: `Application Support/Timelines/<sha256(localIdentifier)>.json` (`VideoTimeline: Codable` + дата изменения ассета, другая дата — промах), не в резервной копии; предел 50 роликов / 200 МБ, вытесняются давно не использованные (время изменения файла, отсюда `NSPrivacyAccessedAPICategoryFileTimestamp` в `PrivacyInfo`). Повторное открытие (и после Discard) — без анализа; Continue без кэша — анализ, правки сессии сохраняются; Start over — анализ заново.
 - **Превью видео**: устройство — композиция в `AVPlayer`, симулятор — `DirectPreview` (`AQUA_PREVIEW=composition|output`), рендер общим `VideoCompositionFactory.context`. **Авто-1080p** (`PreviewQualityMonitor`, только у роликов с короткой стороной > 1080): старт в полном размере; первые 2 с воспроизведения после анализа (без 0.5 с прогрева): пропущено > 10 % кадров или p90 времени кадра > длительности кадра → `.preview(maxShortSide: 1080)` до конца сессии и метка «1080p preview». Счёт кадров — `VideoRenderState.takeFrameStats()` (композиция) или `DirectPreview.takeFrameStats()`. Зум видео — трансформация слоя (без детальной копии).
-- Ещё не сделано: «?», шестерёнка — заглушка `StubSheet` «Coming in a later build»; paywall — заглушка `PaywallStubSheet` (этап 6).
+- Заглушки `StubSheet` и `PaywallStubSheet` сняты на этапе 6.
 
 ## Приложение (этап 5)
 
-- **`ProAccess`** (`Shared/ProAccess.swift`) — единственная точка Free / Pro (D2): знак на экспорте, экспорт видео, лимит 3 своих пресетов, видео в пачке. До этапа 6 — заглушка `PaywallStubSheet` с причиной; Debug-переключатель `-AQUA_PRO 1`.
+- **`ProAccess`** (`Shared/ProAccess.swift`) — единственная точка Free / Pro (D2): знак на экспорте, экспорт видео, лимит 3 своих пресетов, видео в пачке. С этапа 6 — StoreKit (`PurchaseStore`) и paywall S17; Debug-переключатель `-AQUA_PRO 1`.
 - **Пресеты S11** (`Features/Presets`: `PresetLibrary`, SwiftData `PresetRecord`): Original + 3 стартовых (`StarterPresets`, значения и обоснование — `docs/plan.md` 4.6) + свои (имя 1–40, Rename / Duplicate / Delete; у стартовых только Duplicate). Пресет хранит только `Params` и применяется поверх анализа файла; применение — правка (D12), сброс D9 — к значениям пресета, выбранный пресет хранится в сессии (D16).
 - **Экспорт S13/S14** (`Features/Export`): `ExportCoordinator` — общий для фото и видео. `PhotoExporter` — полный кадр тем же `Pipeline`, общий `CIContext`, Display P3; JPEG / HEIF / PNG и качество. Метаданные исходника (EXIF, GPS, TIFF, IPTC) копируются, ориентация → 1, словари производителя (`MakerApple` и т. п.) выбрасываются, `Software` = `AppInfo.displayName`. Знак Free — `AquaEngine.Watermark` (и на превью S13, и в файле). Оценка размера фото — кодирование копии 2048 px с пересчётом на полный размер. Видео — `VideoExporter.maxShortSide` (Original / 1080p / 720p, выше исходного нельзя, битрейт пропорционально пикселям), полноэкранный прогресс с отменой. Сохранение — `MediaSaver`: только новая копия (D15) через `PHAssetCreationRequest`, дата и геометка исходника. Share — рендер в `tmp/Export/`, папка чистится после листа и при запуске. Ошибки (`ExportFailure`: нет места, нет доступа, исходник недоступен, прочее) — экран с причиной, Retry и Open Settings; правки не теряются. Проверка места — `volumeAvailableCapacityForImportantUsage` (`NSPrivacyAccessedAPICategoryDiskSpace`, E174.1).
 - **Пачка S12** (D14, `Features/Batch`): `BatchCenter` (`@Observable`, одна очередь на приложение) + `BatchJob` в SwiftData (`BatchJobRecord`). Фаза 1 — анализ каждого файла (Magic Wand или пресет поверх анализа) в сессию файла, без рендера; фаза 2 после S13 — рендер и сохранение. Статусы: Waiting, Processing, Done, Failed (причина), Cancelled, Not processed. Cancel отменяет не начатые, готовые остаются; битый файл пропускается и попадает в сводку S14. Работа над файлом — протокол `BatchWorker` (`PhotoKitBatchWorker`; в тестах подделка, хранилище `InMemoryBatchStore`).
 - **Фон пачки:** Core Image рендерит на GPU, а GPU в фоне недоступен (`BGContinuedProcessingTask` с GPU требует отдельного entitlement). Поэтому при уходе в фон текущий файл прерывается и возвращается в очередь, `beginBackgroundTask` — только на запись статусов; при возвращении очередь продолжается сама. После принудительного закрытия незавершённые файлы — «not processed», в галерее алерт Resume / Discard.
 - SwiftUI: состояние, которое лист читает после асинхронной загрузки (миниатюра S14), держать в наблюдаемой модели, а не в `@State` экрана — лист не видел обновление `@State` из задачи.
+
+## Приложение (этап 6)
+
+- **StoreKit 2** (`Features/Purchase/PurchaseStore.swift`): один non-consumable `com.alfapine.divecolorcorrector.pro.lifetime`, цена — только `Product.displayPrice`. При запуске — `Transaction.currentEntitlements`, всё время — слушатель `Transaction.updates` (создаётся в `nonisolated static`-фабрике, на главный поток — `Task { @MainActor }`): покупка, Ask to Buy, возврат денег и отзыв меняют `ProAccess.isEntitled` без перезапуска. Restore — `AppStore.sync()`. Магазин за протоколом `StoreBackend`: `AppStoreBackend` (StoreKit 2; в Release — всегда) и `FakeStoreBackend` (только Debug: по `-AQUA_FAKE_STORE` и всегда в хосте юнит-тестов, чтобы приложение-хост не ходило в настоящий App Store).
+- **Тесты покупок (D20):** юнит-тесты `PurchaseStoreTests` — настоящий StoreKit через `SKTestSession(configurationFileNamed: "Products")` (файл в ресурсах `DiveColorCorrectorTests`), `AppStore.sync()` подменён (`AppStoreBackend(syncAction: {})`) — настоящий даже в тестовой сессии может показать вход в Apple Account и повесить прогон; набор с `.timeLimit(.minutes(1))`. UI-тесты запускают приложение с `-AQUA_FAKE_STORE 1` (XcodeGen не умеет StoreKit-конфигурацию в Test-действии схемы, а `SKTestSession` из процесса UI-теста на приложение не действует), `executionTimeAllowance = 300` — действует с `-test-timeouts-enabled YES`.
+- SwiftUI: `accessibilityIdentifier` на контейнере перекрывает идентификаторы дочерних кнопок (так терялись `onboarding.continue` и `paywall.close`) — ставить только на листья; карточка тарифа — один элемент (`children: .combine`), цена — в его подписи.
+- **Гейт с возвратом к действию:** `ProAccess.gate(action) { … }` — разрешено: действие сразу; иначе — `PaywallRequest`, действие ждёт. Лист `.paywallSheet($request)` при закрытии вызывает `paywallClosed`: действие выполняется ровно один раз, если стало разрешено (экспорт видео → опции S13, пачка → S12, пресет → Add, Remove watermark → S13 без знака).
+- **Paywall S17 / S04** (`PaywallView`): крестик слева, split-картинка примера, причина, 4 преимущества, карточка Lifetime с ценой (или Retry), Continue, Restore, Terms / Privacy; «You are Pro» → Continue. Отмена — без сообщений, pending — «waiting for approval», ошибка — текст и Retry.
+- **Первый запуск** (`LaunchFlow`, флаги `launch.onboardingCompleted`, `launch.softPaywallShown` в `UserDefaults`): S01 — `UILaunchScreen` в `Info.plist` (цвет `LaunchBackground`, логотип `LaunchLogo`, генератор — `tools/app_icon/concepts.swift --launch`); S02 — 3 слайда, тексты из ТЗ, Skip; картинки слайдов и paywall — `ExampleArt` (тот же движок на примере). Повтор онбординга — S18 «Show onboarding again».
+- **Примеры** (`ExampleMedia`): `App/Resources/Examples/ExamplePhoto.jpg` и `ExampleVideo.mp4`, псевдо-id `example:photo` / `example:video` идут через обычные редакторы (сессия в памяти, плашка «Example — …», экспорт как у своих файлов, Edit Existing недоступен). Вход — меню S15 и пустые состояния галереи.
+- **Меню S15** (`SideMenu`, «?» в галерее): примеры, Support (S18), Privacy, Terms, Get Pro / Pro active. «?» в редакторе — сразу S18 (D18).
+- **Настройки S16** (`AppSettings` — `@Observable` поверх `UserDefaults`, ключи `settings.*`): тема, RAW/JPEG для пары, Save New / Edit Existing, формат и качество фото, разрешение и качество видео (Medium = битрейт ×0.6, `VideoExporter.bitrateFactor`), знак у Pro (Off / имя приложения), Restore, версия, Privacy, Terms, Support. Значения — умолчания S13 и пачки.
+- **Помощь S18** (`HelpView`): 5 вопросов-аккордеонов, Contact Support (`MFMailComposeViewController` или `mailto:`; версия, модель, iOS — без фото), Show onboarding again. Адрес `AppInfo.supportEmail` — временный.
+- **Edit Existing (D19)**: только фото из медиатеки, после подтверждения; `PHContentEditingInput` → JPEG → `PHContentEditingOutput` + `PHAdjustmentData` (`EditAdjustment`: формат приложения, `Params` в JSON) — обратимо в «Фото» → Revert. Видео, пачка и примеры — всегда новая копия. Замыкания PhotoKit — `nonisolated`.
+- **Лимиты видео** (`VideoLimits`): > 10 мин или > 4K — сообщение при открытии (`VideoLimitError`) и пропуск с причиной в пачке (`ExportFailure.videoLimit`). HDR — пометка в S13 «HDR video will be converted to SDR (Rec.709)».
 
 ## AquaEngine
 

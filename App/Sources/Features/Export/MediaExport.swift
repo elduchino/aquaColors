@@ -59,14 +59,14 @@ struct VideoFacts: Codable, Equatable, Sendable {
     }
 
     /// Оценка размера файла: битрейт (пропорционально пикселям) × длительность + звук.
-    func estimatedBytes(_ resolution: VideoResolution) -> Int64 {
+    func estimatedBytes(_ resolution: VideoResolution, factor: Double = 1) -> Int64 {
         var ratio = 1.0
         if let side = resolution.effectiveMaxShortSide(shortSide: shortSide) {
             let k = side / shortSide
             ratio = k * k
         }
         return VideoExporter.estimatedBytes(sourceVideoBitrate: videoBitrate, audioBitrate: audioBitrate, duration: duration,
-                                            pixelRatio: ratio)
+                                            factor: factor, pixelRatio: ratio)
     }
 }
 
@@ -91,14 +91,17 @@ enum MediaExport {
         }.value
     }
 
-    /// Видео: `VideoExporter` (кодек, звук, метаданные как у исходника), разрешение по выбору, знак Free.
+    /// Видео: `VideoExporter` (кодек, звук, метаданные как у исходника), разрешение и качество по выбору, знак Free.
     /// Отмена задачи — отмена экспорта (флагом), временный файл удаляется.
     static func writeVideo(
-        asset: AVAsset, state: VideoRenderState, resolution: VideoResolution, facts: VideoFacts, to url: URL,
+        asset: AVAsset, state: VideoRenderState, resolution: VideoResolution, bitrateFactor: Double = 1, facts: VideoFacts,
+        to url: URL,
         progress: @escaping @Sendable (Double) -> Void
     ) async throws {
         var exporter = VideoExporter()
         exporter.maxShortSide = resolution.effectiveMaxShortSide(shortSide: facts.shortSide)
+        // Quality (S16 / S13): High — битрейт исходника, Medium — ×0.6.
+        exporter.bitrateFactor = bitrateFactor
         let clock = ContinuousClock(), start = clock.now
         _ = try await exporter.export(asset: asset, state: state, to: url, fileType: fileType(for: url), progress: progress)
         let seconds = (clock.now - start) / .seconds(1), footprint = LaunchMetrics.footprintMB()

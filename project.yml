@@ -50,6 +50,9 @@ targets:
     platform: iOS
     sources:
       - App/Tests/Unit
+      # StoreKit-конфигурация для `SKTestSession` (покупка, отмена, Restore, возврат денег).
+      - path: App/StoreKit/Products.storekit
+        buildPhase: resources
     dependencies:
       - target: DiveColorCorrector
     settings:
@@ -79,7 +82,11 @@ schemes:
         DiveColorCorrector: all
     run:
       config: Debug
+      # Локальная StoreKit-конфигурация (Pro Lifetime, $14.99) для запуска из Xcode; цена в магазине — App Store Connect.
+      storeKitConfiguration: App/StoreKit/Products.storekit
     test:
+      # У действия Test нет StoreKit-конфигурации: юнит-тесты поднимают `SKTestSession` из Products.storekit сами,
+      # UI-тесты запускают приложение с подделкой магазина `-AQUA_FAKE_STORE 1` (только Debug).
       config: Debug
       targets:
         - package: AquaEngine/AquaEngineTests

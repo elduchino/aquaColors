@@ -12,7 +12,10 @@ struct AppHeader: View {
     }
 
     let trailing: [Item]
-    var onStub: (StubFeature) -> Void
+    /// «?»: в галерее — меню S15, в редакторе — помощь S18 (D18).
+    var onHelp: () -> Void
+    /// Шестерёнка — настройки S16.
+    var onSettings: () -> Void
 
     /// Иконки не растут с Dynamic Type сверх этого размера — шапка не ломается на крупном шрифте.
     private static let iconSize: CGFloat = 20
@@ -27,8 +30,8 @@ struct AppHeader: View {
                 .padding(.horizontal, 100)
                 .accessibilityAddTraits(.isHeader)
             HStack(spacing: 0) {
-                icon(Item(systemImage: "questionmark.circle", label: "header.help", identifier: "header.help") { onStub(.help) })
-                icon(Item(systemImage: "gearshape", label: "header.settings", identifier: "header.settings") { onStub(.settings) })
+                icon(Item(systemImage: "questionmark.circle", label: "header.help", identifier: "header.help") { onHelp() })
+                icon(Item(systemImage: "gearshape", label: "header.settings", identifier: "header.settings") { onSettings() })
                 Spacer(minLength: 0)
                 ForEach(trailing.indices, id: \.self) { icon(trailing[$0]) }
             }
@@ -57,41 +60,4 @@ struct AppHeader: View {
 extension Color {
     /// Тёмная полоса шапки (ТЗ, разд. 6).
     static let headerBackground = Color(red: 0.07, green: 0.08, blue: 0.10)
-}
-
-/// Функции следующих этапов: кнопки на месте по макету ТЗ, тап открывает лист-заглушку.
-enum StubFeature: String, Identifiable {
-    case help
-    case settings
-
-    var id: String { rawValue }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .help: "stub.help"
-        case .settings: "stub.settings"
-        }
-    }
-}
-
-/// Временный лист «Coming in a later build».
-struct StubSheet: View {
-    let feature: StubFeature
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(spacing: 16) {
-            Text(feature.title).font(.title2.bold())
-            Text("stub.message").foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button {
-                dismiss()
-            } label: {
-                Text("stub.ok").frame(maxWidth: .infinity, minHeight: 32)
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityIdentifier("stub.ok")
-        }
-        .padding(24)
-        .presentationDetents([.height(240)])
-    }
 }

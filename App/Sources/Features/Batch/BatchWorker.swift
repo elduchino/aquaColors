@@ -32,6 +32,11 @@ final class PhotoKitBatchWorker: BatchWorker {
         var edit: EditState
         if item.isVideo {
             let loaded = try await VideoAssetLoader.load(assetID: item.assetID, progress: Self.scaled(progress, 0, 0.1))
+            // Лимит MVP (10 минут, 4K) — пропуск с причиной до анализа.
+            let facts = try await VideoFacts.load(loaded.asset)
+            if VideoLimits.check(duration: facts.duration, width: facts.width, height: facts.height) != nil {
+                throw ExportFailure.videoLimit
+            }
             let key = TimelineCache.Key(assetID: item.assetID, modified: loaded.modified)
             let timeline: VideoTimeline
             if let cached = cache.timeline(for: key) {
@@ -41,11 +46,11 @@ final class PhotoKitBatchWorker: BatchWorker {
                 let cache = cache
                 await Task.detached(priority: .utility) { cache.store(timeline, for: key) }.value
             }
-            item.video = try await VideoFacts.load(loaded.asset)
+            item.video = facts
             edit = EditState(analysis: .identity, autoParams: timeline.params)
             edit.timelineKey = key.id
         } else {
-            let photo = try await PhotoLoader.load(assetID: item.assetID)
+            let photo = try await PhotoLoader.load(assetID: item.assetID, preference: AppSettings.shared.rawPreference)
             progress(0.3)
             let (result, bytesPerPixel) = await Task.detached(priority: .userInitiated) {
                 autoreleasepool { () -> (MagicWandResult, Double?) in
@@ -104,7 +109,7 @@ final class PhotoKitBatchWorker: BatchWorker {
             }
             let facts: VideoFacts
             if let known = item.video { facts = known } else { facts = try await VideoFacts.load(loaded.asset) }
-            if let free = ExportFiles.availableCapacity(), free < facts.estimatedBytes(job.resolution) * 12 / 10 {
+            if let free = ExportFiles.availableCapacity(), free < facts.estimatedBytes(job.resolution, factor: job.videoBitrateFactor) * 12 / 10 {
                 throw ExportFailure.noSpace
             }
             let state = VideoRenderState()
@@ -113,10 +118,11 @@ final class PhotoKitBatchWorker: BatchWorker {
             state.watermark = watermark
             let name = ExportFiles.outputName(source: info.filename, fallback: "Video", fileExtension: MediaExport.videoExtension(for: loaded.asset))
             url = ExportFiles.unique(name, in: folder)
-            try await MediaExport.writeVideo(asset: loaded.asset, state: state, resolution: job.resolution, facts: facts, to: url,
+            try await MediaExport.writeVideo(asset: loaded.asset, state: state, resolution: job.resolution,
+                                             bitrateFactor: job.videoBitrateFactor, facts: facts, to: url,
                                              progress: Self.scaled(progress, 0, 0.95))
         } else {
-            let photo = try await PhotoLoader.load(assetID: item.assetID)
+            let photo = try await PhotoLoader.load(assetID: item.assetID, preference: AppSettings.shared.rawPreference)
             let name = ExportFiles.outputName(source: info.filename, fallback: "Photo", fileExtension: job.photoSettings.format.fileExtension)
             url = ExportFiles.unique(name, in: folder)
             progress(0.2)

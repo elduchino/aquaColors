@@ -3,11 +3,12 @@ import ImageIO
 import Photos
 import UniformTypeIdentifiers
 
-/// Что загружать у пары RAW + JPEG. Настройка «Load RAW / JPEG photo» (S16) появится на этапе 6;
-/// до этого — JPEG (точка расширения).
-enum RAWPairPreference: Sendable {
+/// Что загружать у пары RAW + JPEG: настройка S16 «Load RAW photo / Load JPEG photo» (по умолчанию JPEG).
+enum RAWPairPreference: String, CaseIterable, Identifiable, Sendable {
     case jpeg
     case raw
+
+    var id: String { rawValue }
 }
 
 /// Какой ресурс ассета декодировать.
@@ -68,6 +69,11 @@ enum PhotoLoadError: LocalizedError {
 /// `PHAsset` → `CIImage` (текущая версия файла, с ориентацией; RAW — через `CIRAWFilter`).
 enum PhotoLoader {
     static func load(assetID: String, preference: RAWPairPreference = .jpeg) async throws -> LoadedPhoto {
+        if let example = ExampleMedia(assetID: assetID) {
+            guard let url = example.url, let data = try? Data(contentsOf: url),
+                  let image = CIImage(data: data, options: [.applyOrientationProperty: true]) else { throw PhotoLoadError.notFound }
+            return LoadedPhoto(image: normalized(image), isRAW: false, properties: LoadedPhoto.properties(of: data))
+        }
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
             throw PhotoLoadError.notFound
         }

@@ -108,9 +108,9 @@ final class BatchCenter {
     // MARK: Фазы
 
     /// S13 → Save: фаза 2 с выбранными параметрами.
-    func beginExport(settings: PhotoExportSettings, resolution: VideoResolution) {
+    func beginExport(settings: PhotoExportSettings, resolution: VideoResolution, videoQuality: VideoQuality = .high) {
         guard var job, job.phase == .awaitingExport else { return }
-        job.beginExport(settings: settings, resolution: resolution)
+        job.beginExport(settings: settings, resolution: resolution, videoQuality: videoQuality)
         self.job = job
         store.save(job)
         run()

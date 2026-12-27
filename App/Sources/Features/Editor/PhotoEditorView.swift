@@ -20,9 +20,14 @@ struct PhotoEditorScreen: View {
         .onAppear {
             if controller == nil {
                 controller = PhotoEditorController(
-                    model: EditorModel(assetID: assetID, store: SwiftDataSessionStore(context: modelContext)))
+                    model: EditorModel(assetID: assetID, store: Self.sessionStore(assetID: assetID, context: modelContext)))
             }
         }
+    }
+
+    /// Сессия примера — только в памяти (в базе и медиатеке её нет).
+    private static func sessionStore(assetID: String, context: ModelContext) -> EditSessionStore {
+        ExampleMedia.isExample(assetID) ? InMemorySessionStore() : SwiftDataSessionStore(context: context)
     }
 }
 

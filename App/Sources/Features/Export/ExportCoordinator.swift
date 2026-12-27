@@ -40,12 +40,17 @@ final class ExportCoordinator {
     var sheet: Sheet?
     /// Полноэкранный прогресс (видео).
     var showsProgress = false
-    var paywall: PaywallReason?
+    var paywall: PaywallRequest?
+    /// Edit Existing (D19): подтверждение перед каждой правкой оригинала.
+    var confirmsEditExisting = false
 
-    var photoSettings = PhotoExportSettings() {
+    var photoSettings: PhotoExportSettings {
         didSet { if photoSettings != oldValue { updatePhotoEstimate() } }
     }
-    var resolution: VideoResolution = .original
+    /// Куда сохранить фото: новая копия или правка оригинала (только если в S16 выбрано Edit Existing).
+    var destination: PhotoSaveMode
+    var resolution: VideoResolution
+    var videoQuality: VideoQuality
     private(set) var photoEstimate: Int64?
     private(set) var videoFacts: VideoFacts?
     /// Идёт рендер фото (индикатор на кнопке).
@@ -72,14 +77,27 @@ final class ExportCoordinator {
     @ObservationIgnored private var estimateTask: Task<Void, Never>?
     @ObservationIgnored private var folders: [URL] = []
 
+    @ObservationIgnored private let onOriginalReplaced: () -> Void
+    /// Правка оригинала разрешена настройкой S16 (и это фото из медиатеки, не пример).
+    let offersEditExisting: Bool
+    /// Последнее сохранение изменило оригинал (S14: «Original updated»).
+    private(set) var replacedOriginal = false
+
     init(
-        media: EditorMedia, assetID: String, pro: ProAccess = .shared,
+        media: EditorMedia, assetID: String, pro: ProAccess = .shared, settings: AppSettings = .shared,
         payload: @escaping () -> ExportPayload?, thumbnail: @escaping () async -> UIImage?,
-        onSaved: @escaping () -> Void, onEditAnother: @escaping () -> Void
+        onSaved: @escaping () -> Void, onOriginalReplaced: @escaping () -> Void = {}, onEditAnother: @escaping () -> Void
     ) {
         self.media = media
         self.assetID = assetID
         self.pro = pro
+        self.onOriginalReplaced = onOriginalReplaced
+        // Значения S13 по умолчанию — из настроек S16.
+        photoSettings = settings.photoExportSettings
+        resolution = settings.videoResolution
+        videoQuality = settings.videoQuality
+        offersEditExisting = media == .photo && !ExampleMedia.isExample(assetID) && settings.photoSaveMode == .editExisting
+        destination = offersEditExisting ? .editExisting : .saveNew
         self.payload = payload
         makeThumbnail = thumbnail
         self.onSaved = onSaved
@@ -94,19 +112,19 @@ final class ExportCoordinator {
     var estimateText: String? {
         switch media {
         case .photo: photoEstimate.map(FileSizeText.approximate)
-        case .video: videoFacts.map { FileSizeText.approximate($0.estimatedBytes(resolution)) }
+        case .video: videoFacts.map { FileSizeText.approximate($0.estimatedBytes(resolution, factor: videoQuality.bitrateFactor)) }
         }
     }
 
     // MARK: Вход
 
-    /// Иконка экспорта в шапке редактора. Видео у Free — сначала paywall (ТЗ, S13).
+    /// Иконка экспорта в шапке редактора. Видео у Free — сначала paywall (ТЗ, S13); после покупки S13 открывается сам.
     func begin() {
         let action: ProAction = media == .video ? .exportVideo : .exportPhoto
-        if case .paywall(let reason) = pro.check(action) {
-            paywall = reason
-            return
-        }
+        paywall = pro.gate(action) { [weak self] in self?.showOptions() }
+    }
+
+    private func showOptions() {
         failure = nil
         sheet = .options
         prepareOptions()
@@ -156,7 +174,19 @@ final class ExportCoordinator {
 
     // MARK: Save / Share
 
-    func save() { start(.save) }
+    func save() {
+        if media == .photo, destination == .editExisting {
+            confirmsEditExisting = true
+        } else {
+            start(.save)
+        }
+    }
+
+    /// Подтверждение Edit Existing → сохранение в оригинал.
+    func confirmEditExisting() {
+        confirmsEditExisting = false
+        start(.save)
+    }
     func share() { start(.share) }
 
     func retry() {
@@ -194,7 +224,11 @@ final class ExportCoordinator {
         guard let payload = payload() else { return }
         progress = 0
         let info = MediaSaver.sourceInfo(assetID: assetID)
-        let photoSettings = photoSettings, resolution = resolution, facts = videoFacts
+        var photoSettings = photoSettings
+        let resolution = resolution, facts = videoFacts, quality = videoQuality
+        let replaceOriginal = action == .save && media == .photo && destination == .editExisting
+        // Правка оригинала (`PHContentEditingOutput`) — JPEG.
+        if replaceOriginal { photoSettings.format = .jpeg }
         let watermark = pro.watermark
         task = Task { [weak self] in
             do {
@@ -202,6 +236,15 @@ final class ExportCoordinator {
                 self?.folders.append(folder)
                 let url: URL
                 switch payload {
+                case .photo(let photo, let edit) where replaceOriginal:
+                    url = folder.appendingPathComponent("Edit.jpg")
+                    self?.fileName = info.filename ?? ""
+                    try await MediaExport.writePhoto(photo, params: edit.params, analysis: edit.analysis, watermark: watermark,
+                                                     settings: photoSettings, to: url)
+                    try Task.checkCancellation()
+                    try await MediaSaver.replaceOriginal(assetID: self?.assetID ?? "", renderedJPEG: url, params: edit.params)
+                    await self?.finished(.save, url: url, replaced: true)
+                    return
                 case .photo(let photo, let edit):
                     let name = ExportFiles.outputName(source: info.filename, fallback: "Photo", fileExtension: photoSettings.format.fileExtension)
                     url = folder.appendingPathComponent(name)
@@ -211,13 +254,15 @@ final class ExportCoordinator {
                 case .video(let asset, let state):
                     let loadedFacts: VideoFacts
                     if let facts { loadedFacts = facts } else { loadedFacts = try await VideoFacts.load(asset) }
-                    if let free = ExportFiles.availableCapacity(), free < loadedFacts.estimatedBytes(resolution) * 12 / 10 {
+                    if let free = ExportFiles.availableCapacity(),
+                       free < loadedFacts.estimatedBytes(resolution, factor: quality.bitrateFactor) * 12 / 10 {
                         throw ExportFailure.noSpace
                     }
                     let name = ExportFiles.outputName(source: info.filename, fallback: "Video", fileExtension: MediaExport.videoExtension(for: asset))
                     url = folder.appendingPathComponent(name)
                     self?.fileName = name
-                    try await MediaExport.writeVideo(asset: asset, state: state, resolution: resolution, facts: loadedFacts, to: url,
+                    try await MediaExport.writeVideo(asset: asset, state: state, resolution: resolution,
+                                                     bitrateFactor: quality.bitrateFactor, facts: loadedFacts, to: url,
                                                      progress: Self.progressHandler(WeakRef(self)))
                 }
                 try Task.checkCancellation()
@@ -237,12 +282,13 @@ final class ExportCoordinator {
         { value in Task { @MainActor in ref.value?.progress = value } }
     }
 
-    private func finished(_ action: Action, url: URL) async {
+    private func finished(_ action: Action, url: URL, replaced: Bool = false) async {
         task = nil
         progress = 1
+        replacedOriginal = replaced
         switch action {
         case .save:
-            onSaved()
+            if replaced { onOriginalReplaced() } else { onSaved() }
             thumbnail = await makeThumbnail()
             isWorking = false
             transition(to: .done)
@@ -336,8 +382,20 @@ final class ExportCoordinator {
         sheet = nil
     }
 
+    /// «Remove the watermark» (S13 / S14). После покупки: в S13 превью и оценка пересчитываются без знака,
+    /// из S14 — снова S13, чтобы сохранить копию без знака (поток C).
     func showWatermarkPaywall() {
-        paywall = .watermark
+        let fromDone = sheet == .done
+        paywall = pro.gate(.removeWatermark) { [weak self] in
+            guard let self else { return }
+            if fromDone {
+                self.pending = .options
+                self.sheet = nil
+                self.prepareOptions()
+            } else {
+                self.prepareOptions()
+            }
+        }
     }
 
     /// Всё закрыто: временные файлы удаляются.

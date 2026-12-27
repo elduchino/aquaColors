@@ -67,6 +67,10 @@ struct BatchJob: Codable, Equatable, Identifiable, Sendable {
     var items: [Item]
     var photoSettings = PhotoExportSettings()
     var resolution: VideoResolution = .original
+    /// Качество видео (S13 / S16); `nil` — High (пачки, созданные до этапа 6).
+    var videoQuality: VideoQuality?
+
+    var videoBitrateFactor: Double { (videoQuality ?? .high).bitrateFactor }
     /// Папка результатов во `tmp/Export` (имя подпапки).
     var folderName: String
 
@@ -148,7 +152,8 @@ struct BatchJob: Codable, Equatable, Identifiable, Sendable {
     }
 
     /// S13 → Save: проанализированные файлы встают в очередь экспорта, пропущенные остаются пропущенными.
-    mutating func beginExport(settings: PhotoExportSettings, resolution: VideoResolution) {
+    mutating func beginExport(settings: PhotoExportSettings, resolution: VideoResolution, videoQuality: VideoQuality = .high) {
+        self.videoQuality = videoQuality
         guard phase == .awaitingExport else { return }
         photoSettings = settings
         self.resolution = resolution
@@ -197,10 +202,10 @@ struct BatchJob: Codable, Equatable, Identifiable, Sendable {
     var cancelledCount: Int { items.filter { $0.status == .cancelled || $0.status == .notProcessed }.count }
 
     /// Суммарная оценка размера для S13 (только проанализированные файлы).
-    func estimatedBytes(settings: PhotoExportSettings, resolution: VideoResolution) -> Int64 {
+    func estimatedBytes(settings: PhotoExportSettings, resolution: VideoResolution, videoQuality: VideoQuality = .high) -> Int64 {
         items.filter { $0.status == .done || $0.status == .waiting }.reduce(Int64(0)) { total, item in
             if item.isVideo {
-                return total + (item.video?.estimatedBytes(resolution) ?? 0)
+                return total + (item.video?.estimatedBytes(resolution, factor: videoQuality.bitrateFactor) ?? 0)
             }
             guard let pixels = item.pixels, let bpp = item.bytesPerPixel else { return total }
             return total + Int64(pixels * bpp * BatchJob.formatFactor(settings))
@@ -223,6 +228,7 @@ enum ExportFailureCode: String, Codable, Sendable {
     case noAccess
     case sourceUnavailable
     case unsupported
+    case videoLimit
     case other
 
     init(_ failure: ExportFailure) {
@@ -231,6 +237,7 @@ enum ExportFailureCode: String, Codable, Sendable {
         case .noAccess: self = .noAccess
         case .sourceUnavailable: self = .sourceUnavailable
         case .unsupported: self = .unsupported
+        case .videoLimit: self = .videoLimit
         case .other: self = .other
         }
     }
@@ -241,6 +248,7 @@ enum ExportFailureCode: String, Codable, Sendable {
         case .noAccess: .noAccess
         case .sourceUnavailable: .sourceUnavailable
         case .unsupported: .unsupported
+        case .videoLimit: .videoLimit
         case .other: .other("")
         }
     }

@@ -6,9 +6,11 @@ struct GalleryView: View {
     let access: PhotoAccess
     @Bindable var model: GalleryModel
     let open: (MediaRoute) -> Void
-    @State private var stub: StubFeature?
+    @State private var showsMenu = false
+    @State private var showsHelp = false
+    @State private var showsSettings = false
     @State private var batchItems: [BatchJob.Item]?
-    @State private var paywall: PaywallReason?
+    @State private var paywall: PaywallRequest?
     @Environment(BatchCenter.self) private var batch
     @Environment(ProAccess.self) private var pro
     @Environment(\.displayScale) private var displayScale
@@ -21,7 +23,7 @@ struct GalleryView: View {
                 .init(systemImage: gridIcon, label: "gallery.changeGrid", identifier: "gallery.grid") {
                     model.density = model.density.next
                 },
-            ]) { stub = $0 }
+            ], onHelp: { withAnimation(.snappy) { showsMenu = true } }, onSettings: { showsSettings = true })
             if access.state == .limited, model.count > 0 {
                 LimitedBanner(count: model.count) { access.presentLimitedPicker() }
             }
@@ -32,8 +34,17 @@ struct GalleryView: View {
             }
         }
         .background(Color(.systemBackground))
-        .sheet(item: $stub) { StubSheet(feature: $0) }
-        .sheet(item: $paywall) { PaywallStubSheet(reason: $0) }
+        .overlay {
+            SideMenu(isPresented: $showsMenu, paywall: $paywall) { item in
+                switch item {
+                case .example(let example): open(example.route)
+                case .support: showsHelp = true
+                }
+            }
+        }
+        .sheet(isPresented: $showsHelp) { HelpView() }
+        .sheet(isPresented: $showsSettings) { SettingsView() }
+        .paywallSheet($paywall)
         .sheet(isPresented: Binding(get: { batchItems != nil }, set: { if !$0 { batchItems = nil } })) {
             BatchChoiceSheet(count: batchItems?.count ?? 0) { choice in
                 guard let items = batchItems else { return }
@@ -76,16 +87,22 @@ struct GalleryView: View {
         case .notDetermined:
             EmptyStateView(systemImage: "photo.on.rectangle.angled", title: "gallery.noAccess.title",
                            message: "gallery.notDetermined.message") {
-                Button("access.allow") { Task { await access.request() } }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("gallery.allowAccess")
+                VStack(spacing: 12) {
+                    Button("access.allow") { Task { await access.request() } }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("gallery.allowAccess")
+                    tryExampleButton
+                }
             }
         case .denied:
             EmptyStateView(systemImage: "lock.shield", title: "gallery.noAccess.title",
                            message: "gallery.denied.message") {
-                Button("gallery.openSettings") { access.openSettings() }
-                    .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("gallery.openSettings")
+                VStack(spacing: 12) {
+                    Button("gallery.openSettings") { access.openSettings() }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("gallery.openSettings")
+                    tryExampleButton
+                }
             }
         case .full, .limited:
             if !model.isLoaded {
@@ -99,12 +116,19 @@ struct GalleryView: View {
                     }
                 } else {
                     EmptyStateView(systemImage: "photo.stack", title: "gallery.empty.title",
-                                   message: "gallery.empty.message") { EmptyView() }
+                                   message: "gallery.empty.message") { tryExampleButton }
                 }
             } else {
                 grid
             }
         }
+    }
+
+    /// Примеры работают без доступа к «Фото» (ТЗ, S03).
+    private var tryExampleButton: some View {
+        Button("gallery.tryExample") { open(ExampleMedia.photo.route) }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("gallery.tryExample")
     }
 
     private var grid: some View {
@@ -172,10 +196,9 @@ struct GalleryView: View {
             Button {
                 let items = model.selectedBatchItems()
                 let videos = items.filter(\.isVideo).count
-                if case .paywall(let reason) = pro.check(.batch(photos: items.count - videos, videos: videos)) {
-                    paywall = reason
-                } else if items.count >= 2 {
-                    batchItems = items
+                // Поток C: после покупки выбор Auto / пресет открывается сам.
+                paywall = pro.gate(.batch(photos: items.count - videos, videos: videos)) {
+                    if items.count >= 2 { batchItems = items }
                 }
             } label: {
                 Text("gallery.correct \(model.selection.count)").frame(minWidth: 180, minHeight: 32)

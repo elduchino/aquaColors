@@ -107,6 +107,11 @@ final class PresetLibrary {
     /// Можно ли добавить ещё один свой (Add Preset, Duplicate): у Free — не больше 3.
     var addDecision: ProDecision { pro.check(.addPreset(existing: custom.count)) }
 
+    /// Гейт Add Preset / Duplicate с продолжением (поток C): `nil` — выполнено сразу, иначе — запрос paywall.
+    func gateAdd(perform: @escaping @MainActor () -> Void) -> PaywallRequest? {
+        pro.gate(.addPreset(existing: custom.count), perform: perform)
+    }
+
     @discardableResult
     func add(name: String, params: Params) throws(PresetError) -> Preset {
         guard addDecision == .allowed else { throw .paywall }

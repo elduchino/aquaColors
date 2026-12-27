@@ -4,6 +4,7 @@ import Foundation
 import os
 import Photos
 import SwiftUI
+import AquaEngine
 
 /// Почему экспорт не удался — человеческим языком (S13, ошибка сохранения). Правки при этом не теряются.
 enum ExportFailure: Error, Equatable, Sendable {
@@ -15,6 +16,8 @@ enum ExportFailure: Error, Equatable, Sendable {
     case sourceUnavailable
     /// Файл повреждён или формат не поддерживается.
     case unsupported
+    /// Видео длиннее 10 минут или больше 4K (лимит MVP).
+    case videoLimit
     case other(String)
 
     var title: LocalizedStringKey {
@@ -23,6 +26,7 @@ enum ExportFailure: Error, Equatable, Sendable {
         case .noAccess: "export.failure.noAccess.title"
         case .sourceUnavailable: "export.failure.source.title"
         case .unsupported: "export.failure.unsupported.title"
+        case .videoLimit: "export.failure.videoLimit.title"
         case .other: "export.failure.other.title"
         }
     }
@@ -34,6 +38,7 @@ enum ExportFailure: Error, Equatable, Sendable {
         case .noAccess: String(localized: "export.failure.noAccess.message")
         case .sourceUnavailable: String(localized: "export.failure.source.message")
         case .unsupported: String(localized: "export.failure.unsupported.message")
+        case .videoLimit: String(localized: "export.failure.videoLimit.message")
         case .other(let detail): String(localized: "export.failure.other.message \(detail)")
         }
     }
@@ -45,6 +50,7 @@ enum ExportFailure: Error, Equatable, Sendable {
         case .noAccess: String(localized: "batch.reason.noAccess")
         case .sourceUnavailable: String(localized: "batch.reason.source")
         case .unsupported: String(localized: "batch.reason.unsupported")
+        case .videoLimit: String(localized: "batch.reason.videoLimit")
         case .other: String(localized: "batch.reason.other")
         }
     }
@@ -57,6 +63,7 @@ enum ExportFailure: Error, Equatable, Sendable {
     /// Ошибка системы → причина. Смотрит и вложенные ошибки (`NSUnderlyingErrorKey`).
     static func from(_ error: Error) -> ExportFailure {
         if let failure = error as? ExportFailure { return failure }
+        if error is VideoLimitError { return .videoLimit }
         var current: NSError? = error as NSError
         while let ns = current {
             switch (ns.domain, ns.code) {
@@ -98,6 +105,7 @@ enum MediaSaver {
 
     @MainActor
     static func sourceInfo(assetID: String) -> SourceInfo {
+        if let example = ExampleMedia(assetID: assetID) { return SourceInfo(filename: example.filename) }
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
             return SourceInfo()
         }
@@ -131,6 +139,70 @@ enum MediaSaver {
             request.creationDate = source.creationDate
             request.location = source.location
             created.value = request.placeholderForCreatedAsset?.localIdentifier
+        }
+    }
+
+    // MARK: Edit Existing (D19)
+
+    /// Правка оригинала фото: `PHContentEditingInput` → `PHContentEditingOutput` с `PHAdjustmentData`
+    /// (`EditAdjustment`: формат приложения, версия, `Params` в JSON) и отрендеренным JPEG. Правка обратима
+    /// в «Фото» (Revert). База рендера — текущая версия (её и показывал редактор), поэтому
+    /// `canHandleAdjustmentData` всегда `false`.
+    static func replaceOriginal(assetID: String, renderedJPEG: URL, params: Params) async throws {
+        if let failure = accessFailure() { throw failure }
+        guard PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized
+                || PHPhotoLibrary.authorizationStatus(for: .readWrite) == .limited else { throw ExportFailure.noAccess }
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject else {
+            throw ExportFailure.sourceUnavailable
+        }
+        let input = try await contentEditingInput(for: asset)
+        let output = PHContentEditingOutput(contentEditingInput: input)
+        output.adjustmentData = try EditAdjustment.make(params: params)
+        do {
+            try? FileManager.default.removeItem(at: output.renderedContentURL)
+            try FileManager.default.copyItem(at: renderedJPEG, to: output.renderedContentURL)
+        } catch {
+            throw ExportFailure.from(error)
+        }
+        do {
+            try await PHPhotoLibrary.shared().performChanges(editChanges(asset: asset, output: output))
+        } catch {
+            log.error("edit existing failed: \(error.localizedDescription, privacy: .public)")
+            throw ExportFailure.from(error)
+        }
+    }
+
+    private struct EditingInput: @unchecked Sendable {
+        let input: PHContentEditingInput?
+        let error: Error?
+    }
+
+    private static func contentEditingInput(for asset: PHAsset) async throws -> PHContentEditingInput {
+        let options = PHContentEditingInputRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.canHandleAdjustmentData = EditAdjustment.canHandle
+        let result: EditingInput = await withCheckedContinuation { continuation in
+            asset.requestContentEditingInput(with: options, completionHandler: inputHandler(continuation))
+        }
+        if let error = result.error { throw ExportFailure.from(error) }
+        guard let input = result.input else { throw ExportFailure.sourceUnavailable }
+        return input
+    }
+
+    /// Обработчик PhotoKit — вне `@MainActor`.
+    private nonisolated static func inputHandler(
+        _ continuation: CheckedContinuation<EditingInput, Never>
+    ) -> @Sendable (PHContentEditingInput?, [AnyHashable: Any]) -> Void {
+        { input, info in
+            continuation.resume(returning: EditingInput(input: input, error: info[PHContentEditingInputErrorKey] as? Error))
+        }
+    }
+
+    private nonisolated static func editChanges(asset: PHAsset, output: PHContentEditingOutput) -> @Sendable () -> Void {
+        nonisolated(unsafe) let output = output
+        return {
+            let request = PHAssetChangeRequest(for: asset)
+            request.contentEditingOutput = output
         }
     }
 

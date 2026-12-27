@@ -7,6 +7,7 @@ struct DiveColorCorrectorApp: App {
     private let container: ModelContainer
     @State private var presets: PresetLibrary
     @State private var batch: BatchCenter
+    @State private var flow = LaunchFlow()
 
     init() {
         LaunchMetrics.mark("app.init")
@@ -26,6 +27,8 @@ struct DiveColorCorrectorApp: App {
                                 worker: PhotoKitBatchWorker(sessions: SwiftDataSessionStore(context: container.mainContext)))
         batch.recoverAtLaunch()
         _batch = State(initialValue: batch)
+        // StoreKit 2: права при запуске и слушатель `Transaction.updates` на всё время работы.
+        PurchaseStore.shared.start()
     }
 
     var body: some Scene {
@@ -34,6 +37,8 @@ struct DiveColorCorrectorApp: App {
                 .environment(presets)
                 .environment(batch)
                 .environment(ProAccess.shared)
+                .environment(PurchaseStore.shared)
+                .environment(flow)
         }
         .modelContainer(container)
     }
