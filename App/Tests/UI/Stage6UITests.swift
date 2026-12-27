@@ -15,9 +15,9 @@ final class Stage6UITests: XCTestCase {
     }
 
     @MainActor
-    private func launch(_ arguments: [String] = ["-AQUA_SKIP_ONBOARDING", "1"]) -> XCUIApplication {
+    private func launch(_ arguments: [String] = ["-AQUA_SKIP_ONBOARDING", "1"], store: String = "1") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += arguments + ["-AQUA_FAKE_STORE", "1", "-AQUA_RESET_SETTINGS", "1"]
+        app.launchArguments += arguments + ["-AQUA_FAKE_STORE", store, "-AQUA_RESET_SETTINGS", "1"]
         app.launch()
         return app
     }
@@ -124,5 +124,20 @@ final class Stage6UITests: XCTestCase {
         XCTAssertTrue(app.buttons["export.save"].waitForExistence(timeout: 10), "После покупки экспорт не продолжился")
         XCTAssertTrue(app.descendants(matching: .any)["export.videoQuality"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["export.removeWatermark"].exists, "У Pro предложено убрать знак")
+    }
+
+    /// Цена не загрузилась: Continue неактивна, пока Retry в карточке не вернёт цену.
+    @MainActor
+    func testPaywallWithoutPriceDisablesContinue() throws {
+        let app = launch(store: "noprice")
+        openExample(app, "menu.exampleVideo")
+        app.buttons["header.export"].tap()
+        XCTAssertTrue(app.buttons["paywall.close"].waitForExistence(timeout: 5), "У Free экспорт видео без paywall")
+        let plan = app.descendants(matching: .any)["paywall.plan"]
+        XCTAssertTrue(plan.waitForExistence(timeout: 5), "Нет карточки тарифа")
+        let unpriced = expectation(for: NSPredicate(format: "label CONTAINS[c] 'retry'"), evaluatedWith: plan)
+        wait(for: [unpriced], timeout: 10)
+        XCTAssertFalse(app.buttons["paywall.continue"].isEnabled, "Continue активна без цены")
+        app.buttons["paywall.close"].tap()
     }
 }

@@ -114,7 +114,8 @@ struct PaywallView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(store.isPurchasing || store.isRestoring || store.productState == .loading)
+                // Без цены покупать нечего: Retry — в карточке тарифа.
+                .disabled(store.isPurchasing || store.isRestoring || !hasPrice)
                 .accessibilityIdentifier("paywall.continue")
                 Button {
                     Task { await restore() }
@@ -147,6 +148,10 @@ struct PaywallView: View {
         } icon: {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
         }
+    }
+
+    private var hasPrice: Bool {
+        if case .loaded = store.productState { true } else { false }
     }
 
     /// Одна карточка тарифа (выбрана): Lifetime, «one-time purchase», цена из StoreKit.
